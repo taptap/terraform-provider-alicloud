@@ -7,11 +7,13 @@ description: |-
   Provides a Alicloud Brain Industrial Pid Organization resource.
 ---
 
-# alicloud\_brain\_industrial\_pid\_organization
+# alicloud_brain_industrial_pid_organization
 
 Provides a Brain Industrial Pid Organization resource.
 
--> **NOTE:** Available in v1.113.0+.
+-> **NOTE:** Available since v1.113.0.
+
+-> **DEPRECATED:**  This resource has been deprecated from version `1.222.0`.
 
 ## Example Usage
 
@@ -19,17 +21,19 @@ Basic Usage
 
 ```terraform
 resource "alicloud_brain_industrial_pid_organization" "example" {
-  pid_organization_name = "tf-testAcc"
+  pid_organization_name = "tf-example"
 }
 
 ```
+
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_brain_industrial_pid_organization&spm=docs.r.brain_industrial_pid_organization.example&intl_lang=EN_US)
 
 ## Argument Reference
 
 The following arguments are supported:
 
-* `parent_pid_organization_id` - (Optional, ForceNew) The ID of parent pid organization.
-* `pid_organization_name` - (Required) The name of pid organization.
+* `parent_pid_organization_id` - (Optional, ForceNew, String) The ID of parent pid organization.
+* `pid_organization_name` - (Required, String) The name of pid organization.
 
 ## Attributes Reference
 

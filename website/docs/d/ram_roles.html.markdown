@@ -2,27 +2,62 @@
 subcategory: "RAM"
 layout: "alicloud"
 page_title: "Alicloud: alicloud_ram_roles"
-sidebar_current: "docs-alicloud-datasource-ram-roles"
 description: |-
-    Provides a list of ram roles available to the user.
+  Provides a list of RAM Roles to the user.
 ---
 
-# alicloud\_ram\_roles
+# alicloud_ram_roles
 
-This data source provides a list of RAM Roles in an Alibaba Cloud account according to the specified filters.
+This data source provides the RAM Roles of the current Alibaba Cloud user.
+
+-> **NOTE:** Available since v1.0.0.
 
 ## Example Usage
 
-```
-data "alicloud_ram_roles" "roles_ds" {
-  output_file = "roles.txt"
-  name_regex  = ".*test.*"
-  policy_name = "AliyunACSDefaultAccess"
-  policy_type = "Custom"
+Basic Usage
+
+```terraform
+variable "name" {
+  default = "terraform-example"
 }
 
-output "first_role_id" {
-  value = "${data.alicloud_ram_roles.roles_ds.roles.0.id}"
+resource "random_integer" "default" {
+  min = 10000
+  max = 99999
+}
+
+resource "alicloud_ram_role" "default" {
+  role_name                   = "${var.name}-${random_integer.default.result}"
+  description                 = "${var.name}-${random_integer.default.result}"
+  force                       = true
+  assume_role_policy_document = <<EOF
+  {
+    "Statement": [
+      {
+        "Action": "sts:AssumeRole",
+        "Effect": "Allow",
+        "Principal": {
+          "Service": [
+            "ecs.aliyuncs.com"
+          ]
+        }
+      }
+    ],
+    "Version": "1"
+  }
+  EOF
+  tags = {
+    Created = "TF"
+    For     = "Role"
+  }
+}
+
+data "alicloud_ram_roles" "ids" {
+  ids = [alicloud_ram_role.default.role_id]
+}
+
+output "ram_roles_id_0" {
+  value = data.alicloud_ram_roles.ids.roles.0.id
 }
 ```
 
@@ -30,24 +65,34 @@ output "first_role_id" {
 
 The following arguments are supported:
 
-* `name_regex` - (Optional) A regex string to filter results by the role name.
-* `ids` (Optional, Available 1.53.0+) - A list of ram role IDs. 
-* `policy_type` - (Optional) Filter results by a specific policy type. Valid values are `Custom` and `System`. If you set this parameter, you must set `policy_name` as well.
-* `policy_name` - (Optional) Filter results by a specific policy name. If you set this parameter without setting `policy_type`, the later will be automatically set to `System`. The resulting roles will be attached to the specified policy.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
+* `ids` (Optional, Computed, List, Available since v1.42.0) - A list of Role IDs.
+* `name_regex` - (Optional, String) A regex string to filter results by Role name.
+* `policy_name` - (Optional, String) The name of the policy.
+* `policy_type` - (Optional, String) The type of the policy. Default value: `System`. Valid values: `System`, `Custom`.
+
+  -> **NOTE:** `policy_type` takes effect only when `policy_name` is set.
+* `tags` - (Optional, ForceNew, Map, Available since v1.262.1) A mapping of tags to assign to the resource.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
 
 ## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `ids` - A list of ram role IDs. 
-* `names` - A list of ram role names. 
-* `roles` - A list of roles. Each element contains the following attributes:
-  * `id` - Id of the role.
-  * `name` - Name of the role.
-  * `arn` - Resource descriptor of the role.
-  * `description` - Description of the role.
-  * `assume_role_policy_document` - Authorization strategy of the role. This parameter is deprecated and replaced by `document`.
-  * `document` - Authorization strategy of the role.
-  * `create_date` - Creation date of the role.
-  * `update_date` - Update date of the role.
+* `names` - (List, Available since v1.42.0) A list of Role names.
+* `roles` - A list of Role.
+
+---
+
+### `roles`
+
+The roles supports the following attributes:
+
+* `id` - (String) The ID of the RAM role.
+* `name` - (String) The name of the RAM role.
+* `assume_role_policy_document` - (String) The policy that specifies the trusted entity to assume the RAM role.
+* `document` - (String) The policy that specifies the trusted entity to assume the RAM role.
+* `description` - (String) The description of the RAM role.
+* `tags` - (Map, Available since v1.262.1) The tags of the RAM role.
+* `arn` - (String) The Alibaba Cloud Resource Name (ARN) of the RAM role.
+* `create_date` - (String) The creation time.
+* `update_date` - (String) The update time.

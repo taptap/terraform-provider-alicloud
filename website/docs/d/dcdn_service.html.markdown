@@ -7,13 +7,13 @@ description: |-
     Provides a datasource to open the DCDN service automatically.
 ---
 
-# alicloud\_dcdn\_service
+# alicloud_dcdn_service
 
 Using this data source can open DCDN service automatically. If the service has been opened, it will return opened.
 
-For information about DCDN and how to use it, see [What is DCDN](https://help.aliyun.com/document_detail/197288.html).
+For information about DCDN and how to use it, see [What is DCDN](https://www.alibabacloud.com/help/document_detail/197288.html).
 
--> **NOTE:** Available in v1.111.0+
+-> **NOTE:** Available since v1.111.0.
 
 ## Example Usage
 
@@ -27,12 +27,12 @@ data "alicloud_dcdn_service" "open" {
 
 The following arguments are supported:
 
-* `enable` - (Optional) Setting the value to `On` to enable the service. If has been enabled, return the result. Valid values: `On` or `Off`. Default to `Off`.
+* `enable` - (Optional, String) Setting the value to `On` to enable the service. If has been enabled, return the result. Valid values: `On` or `Off`. Default to `Off`.
 
--> **NOTE:** Setting `enable = "On"` to open the DCDN service that means you have read and agreed the [DCDN Terms of Service](https://help.aliyun.com/document_detail/169354.html). The service can not closed once it is opened.
+  -> **NOTE:** Setting `enable = "On"` to open the DCDN service that means you have read and agreed the [DCDN Terms of Service](https://help.aliyun.com/document_detail/169354.html). The service can not closed once it is opened.
 
 ## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `status` - The current service enable status. 
+* `status` - (String) The current service enable status.

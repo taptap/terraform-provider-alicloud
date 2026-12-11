@@ -7,55 +7,73 @@ description: |-
   Provides a Alicloud Global Accelerator (GA) Acl resource.
 ---
 
-# alicloud\_ga\_acl
+# alicloud_ga_acl
 
 Provides a Global Accelerator (GA) Acl resource.
 
-For information about Global Accelerator (GA) Acl and how to use it, see [What is Acl](https://www.alibabacloud.com/help/en/doc-detail/258289.html).
+For information about Global Accelerator (GA) Acl and how to use it, see [What is Acl](https://www.alibabacloud.com/help/en/global-accelerator/latest/api-ga-2019-11-20-createacl).
 
--> **NOTE:** Available in v1.150.0+.
+-> **NOTE:** Available since v1.150.0.
 
 ## Example Usage
 
 Basic Usage
 
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_ga_acl&exampleId=5c33e7f0-6578-20ee-ed72-9d771e4578826154f62d&activeTab=example&spm=docs.r.ga_acl.0.5c33e7f065&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
+
 ```terraform
 resource "alicloud_ga_acl" "default" {
-  acl_name           = "tf-testAccAcl"
+  acl_name           = "terraform-example"
   address_ip_version = "IPv4"
-  acl_entries {
-    entry             = "192.168.1.0/24"
-    entry_description = "tf-test1"
-  }
+}
+
+resource "alicloud_ga_acl_entry_attachment" "default" {
+  acl_id            = alicloud_ga_acl.default.id
+  entry             = "192.168.1.1/32"
+  entry_description = "terraform-example"
 }
 ```
+
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_ga_acl&spm=docs.r.ga_acl.example&intl_lang=EN_US)
 
 ## Argument Reference
 
 The following arguments are supported:
 
-* `acl_entries` - (Optional, Computed) The entries of the Acl. See the following `Block acl_entries`. **NOTE:** "Field 'acl_entries' has been deprecated from provider version 1.190.0 and it will be removed in the future version. Please use the new resource `alicloud_ga_acl_entry_attachment`."
-* `acl_name` - (Optional) The name of the ACL. The name must be `2` to `128` characters in length, and can contain letters, digits, periods (.), hyphens (-) and underscores (_). It must start with a letter.
-* `address_ip_version` - (Required, ForceNew) The IP version. Valid values: `IPv4` and `IPv6`.
-* `dry_run` - (Optional) The dry run.
+* `address_ip_version` - (Required, ForceNew, String) The IP version. Valid values: `IPv4` and `IPv6`.
+* `acl_name` - (Optional, String) The name of the ACL. The name must be `1` to `128` characters in length, and can contain digits, periods (.), underscores (_), and hyphens (-). It must start with a letter or a Chinese character.
+* `resource_group_id` - (Optional, Computed, String, Available since v1.226.0) The ID of the resource group.
 
-#### Block acl_entries
+  -> **NOTE:** Once you set a value of this property, you cannot set it to an empty string anymore.
+* `tags` - (Optional, Map, Available since v1.207.1) A mapping of tags to assign to the resource.
+* `acl_entries` - (Optional, Set, Deprecated since v1.190.0) The entries of the Acl. See [`acl_entries`](#acl_entries) below.
 
-The acl_entries supports the following: 
+  -> **NOTE:** "Field `acl_entries` has been deprecated from provider version 1.190.0 and it will be removed in the future version. Please use the new resource `alicloud_ga_acl_entry_attachment`."
+* `dry_run` - (Optional, Bool) The dry run.
 
-* `entry` - (Optional, Computed) The IP entry that you want to add to the ACL.
-* `entry_description` - (Optional, Computed) The description of the IP entry. The description must be `1` to `256` characters in length, and can contain letters, digits, hyphens (-), forward slashes (/), periods (.),and underscores (_).
+---
+
+### `acl_entries`
+
+The acl_entries supports the following:
+
+* `entry` - (Optional, Computed, String) The IP address(192.168.XX.XX) or CIDR(10.0.XX.XX/24) block that you want to add to the network ACL.
+* `entry_description` - (Optional, Computed, String) The description of the IP entry. The description must be `1` to `256` characters in length, and can contain letters, digits, hyphens (-), forward slashes (/), periods (.), underscores (_), and Chinese characters.
 
 ## Attributes Reference
 
 The following attributes are exported:
 
 * `id` - The resource ID in terraform of Acl. Its value is same as `acl_id`.
-* `status` - The status of the resource.
+* `status` - (String) The status of the resource.
 
-### Timeouts
+## Timeouts
 
-The `timeouts` block allows you to specify [timeouts](https://www.terraform.io/docs/configuration-0-11/resources.html#timeouts) for certain actions:
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
 
 * `create` - (Defaults to 5 mins) Used when create the Acl.
 * `update` - (Defaults to 5 mins) Used when update the Acl.

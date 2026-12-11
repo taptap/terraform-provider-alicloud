@@ -8,11 +8,11 @@ description: |-
 
 ---
 
-# alicloud\_cs\_kubernetes\_version
+# alicloud_cs_kubernetes_version
 
 This data source provides the details of the Kubernetes version supported by ACK.
 
--> **NOTE:** Available in 1.170.0+.
+-> **NOTE:** Available since v1.170.0.
 
 ## Example Usage
 
@@ -64,22 +64,46 @@ output "metadata" {
 }
 ```
 
+### Query extended support versions
+
+```terraform
+data "alicloud_cs_kubernetes_version" "extended" {
+  cluster_type   = "ManagedKubernetes"
+  profile        = "Default"
+  support_policy = "Extended"
+}
+```
+
 ## Argument Reference
 
 The following arguments are supported.
 
-* `cluster_type` - (Required) The type of cluster. Its valid value are `Kubernetes` and `ManagedKubernetes`.
-* `kubernetes_version` - (Optional) The ACK released kubernetes version. 
-* `profile` - (Optional) The profile of cluster. Its valid value are `Default`, `Serverless` and `Edge`.
+* `cluster_type` - (Required, String) The type of cluster. Its valid value are `Kubernetes` and `ManagedKubernetes`. Valid values: `Kubernetes`, `ManagedKubernetes`.
+* `kubernetes_version` - (Optional, String) The ACK released kubernetes version.
+* `support_policy` - (Optional, String, Available since v2.3.0) Version support policy used to filter metadata. Valid values: `Standard` and `Extended`. When omitted, ACK uses the Standard view. Use `Extended` to query extended support versions for ACK Pro clusters using the Default profile. Independent ACS and Edge version lines are not controlled by this policy.
+* `profile` - (Optional, String) The profile of cluster. Its valid value are `Default`, `Serverless`, `Edge` and `Acs`. Valid values: `Default`, `Serverless`, `Edge`, `Acs`.
 
 ## Attributes Reference
 
 The following attributes are exported.
 
-* `metadata` - A list of metadata of kubernetes version.
-  * `version` - The ACK released kubernetes version. 
-  * `runtime` - The list of supported runtime.
-    * `name` - The runtime name.
-    * `version` - The runtime version.
+* `metadata` - A Set of Kubernetes version metadata.
 
-    
+---
+
+### `metadata`
+
+The metadata supports the following attributes:
+
+* `version` - (String) The ACK released kubernetes version.
+* `support_policy` - (String, Available since v2.3.0) The support policy required by the version (`Standard` or `Extended`).
+* `runtime` - The list of supported runtime.
+
+---
+
+### `metadata-runtime`
+
+The runtime supports the following attributes:
+
+* `name` - (String) The runtime name.
+* `version` - (String) The runtime version.

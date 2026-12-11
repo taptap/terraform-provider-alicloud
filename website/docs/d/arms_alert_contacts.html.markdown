@@ -7,11 +7,11 @@ description: |-
   Provides a list of Arms Alert Contacts to the user.
 ---
 
-# alicloud\_arms\_alert\_contacts
+# alicloud_arms_alert_contacts
 
 This data source provides the Arms Alert Contacts of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.129.0+.
+-> **NOTE:** Available since v1.129.0.
 
 ## Example Usage
 
@@ -36,25 +36,32 @@ output "arms_alert_contact_id_2" {
 
 The following arguments are supported:
 
-* `alert_contact_name` - (Optional, ForceNew) The name of the alert contact.
-* `email` - (Optional, ForceNew) The email address of the alert contact.
-* `ids` - (Optional, ForceNew, Computed)  A list of Alert Contact IDs.
-* `name_regex` - (Optional, ForceNew) A regex string to filter results by Alert Contact name.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
-* `phone_num` - (Optional, ForceNew) The mobile number of the alert contact. 
+* `alert_contact_name` - (Optional, String) The name of the alert contact.
+* `email` - (Optional, String) The email address of the alert contact.
+* `ids` - (Optional, Computed, List)  A list of Alert Contact IDs.
+* `name_regex` - (Optional, String) A regex string to filter results by Alert Contact name.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
+* `phone_num` - (Optional, String) The mobile number of the alert contact.
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `names` - A list of Alert Contact names.
-* `contacts` - A list of Arms Alert Contacts. Each element contains the following attributes:
-	* `alert_contact_id` - Contact ID.
-	* `alert_contact_name` - The name of the alert contact.
-	* `create_time` - The Creation Time Timestamp.
-	* `ding_robot_webhook_url` - The webhook URL of the DingTalk chatbot. 
-	* `email` - The email address of the alert contact. 
-	* `id` - The ID of the Alert Contact.
-	* `phone_num` - The mobile number of the alert contact. 
-	* `system_noc` - Specifies whether the alert contact receives system notifications. 
-	* `webhook` - Webhook Information.
+* `names` - (List) A list of Alert Contact names.
+* `contacts` - A list of Arms Alert Contacts.
+
+---
+
+### `contacts`
+
+The contacts supports the following attributes:
+
+* `alert_contact_id` - (String) Contact ID.
+* `alert_contact_name` - (String) The name of the alert contact.
+* `create_time` - (String) The Creation Time Timestamp.
+* `ding_robot_webhook_url` - (String) The webhook URL of the DingTalk chatbot.
+* `email` - (String) The email address of the alert contact.
+* `id` - (String) The ID of the Alert Contact.
+* `phone_num` - (String) The mobile number of the alert contact.
+* `system_noc` - (Bool) Specifies whether the alert contact receives system notifications.
+* `webhook` - (String) Webhook Information.

@@ -7,11 +7,11 @@ description: |-
   Provides a list of Private Zone Resolver available zones to the user.
 ---
 
-# alicloud\_pvtz\_resolver\_zones
+# alicloud_pvtz_resolver_zones
 
 This data source provides the available zones with the Private Zone Resolver of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.143.0+.
+-> **NOTE:** Available since v1.143.0.
 
 ## Example Usage
 
@@ -31,14 +31,20 @@ output "first_zones_id" {
 
 The following arguments are supported:
 
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
-* `status` - (Optional, ForceNew) The status of the Zone. Valid values: `NORMAL`, `SOLD_OUT`.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
+* `status` - (Optional, String) The status of the Zone. Valid values: `NORMAL`, `SOLD_OUT`.
 
-
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `zones` - A list of Private Zone Resolver zones. Each element contains the following attributes:
-	* `zone_id` - The zone ID.
-	* `status` - The status of the Zone.
+* `zones` - A list of Private Zone Resolver zones.
+
+---
+
+### `zones`
+
+The zones supports the following attributes:
+
+* `zone_id` - (String) The zone ID.
+* `status` - (String) The status of the Zone.

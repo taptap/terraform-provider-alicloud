@@ -1,0 +1,293 @@
+---
+subcategory: "Cloud Native API Gateway (APIG)"
+layout: "alicloud"
+page_title: "Alicloud: alicloud_apig_gateway"
+description: |-
+  Provides a Alicloud APIG Gateway resource.
+---
+
+# alicloud_apig_gateway
+
+Provides a APIG Gateway resource.
+
+Gateway instance  .
+
+For information about APIG Gateway and how to use it, see [What is Gateway](https://next.api.alibabacloud.com/document/APIG/2024-03-27/CreateGateway).
+
+-> **NOTE:** Available since v1.240.0.
+
+-> **NOTE:** Reading or importing a gateway requires the `apig:ListGatewayFeatures` permission. Changing `log_config` additionally requires the `apig:UpdateGatewayFeature` permission.
+
+## Example Usage
+
+Basic Usage
+
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_apig_gateway&exampleId=6a041ca8-aa0e-8c55-950d-af10c2df89b01a30ef4f&activeTab=example&spm=docs.r.apig_gateway.0.6a041ca8aa&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
+
+```terraform
+variable "name" {
+  default = "terraform-example"
+}
+
+terraform {
+  required_providers {
+    alicloud = {
+      source = "aliyun/alicloud"
+    }
+  }
+}
+
+provider "alicloud" {
+  region = "cn-hangzhou"
+}
+
+data "alicloud_resource_manager_resource_groups" "default" {}
+
+data "alicloud_vpcs" "default" {
+  name_regex = "^default-NODELETING$"
+}
+data "alicloud_vswitches" "default" {
+  vpc_id = data.alicloud_vpcs.default.ids.0
+}
+
+resource "random_integer" "default" {
+  max = 99999
+  min = 10000
+}
+
+resource "alicloud_log_project" "default" {
+  project_name = "terraform-example-${random_integer.default.result}"
+  description  = var.name
+}
+
+resource "alicloud_apig_gateway" "default" {
+  network_access_config {
+    type = "Intranet"
+  }
+
+  log_config {
+    sls {
+      enable       = "true"
+      project_name = alicloud_log_project.default.project_name
+    }
+  }
+
+  resource_group_id = data.alicloud_resource_manager_resource_groups.default.ids.1
+  spec              = "apigw.small.x1"
+  vpc {
+    vpc_id = data.alicloud_vpcs.default.ids.0
+  }
+
+  zone_config {
+    select_option = "Auto"
+  }
+
+  vswitch {
+    vswitch_id = data.alicloud_vswitches.default.ids.0
+  }
+  payment_type = "PayAsYouGo"
+  gateway_name = var.name
+}
+```
+
+### Deleting `alicloud_apig_gateway` or removing it from your configuration
+
+The `alicloud_apig_gateway` resource allows you to manage  `payment_type = "Subscription"`  instance, but Terraform cannot destroy it.
+Deleting the subscription resource or removing it from your configuration will remove it from your state file and management, but will not destroy the Instance.
+You can resume managing the subscription instance via the AlibabaCloud Console.
+
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_apig_gateway&spm=docs.r.apig_gateway.example&intl_lang=EN_US)
+
+## Argument Reference
+
+The following arguments are supported:
+
+* `gateway_edition` - (Optional, ForceNew, Computed, String, Available since v1.284.0) Gateway instance edition. Valid values:
+  - Professional: Standard instance.
+  - Serverless: Serverless instance.
+  - MultiTenantServerless: Multi-tenant Serverless instance.
+* `gateway_name` - (Optional, String) Query by exact match of the gateway name.
+* `gateway_type` - (Optional, ForceNew, Computed, String, Available since v1.260.1) The gateway type. Valid values:
+  - API: API Gateway
+  - AI: AI Gateway
+* `log_config` - (Optional, List) The log configuration for the gateway instance. See [`log_config`](#log_config) below. Removing this block disables SLS logging and clears the SLS project configured on the gateway.
+* `network_access_config` - (Optional, Set) The network access type of the gateway instance. See [`network_access_config`](#network_access_config) below. **Note: The parameter is immutable after resource creation.**
+
+* `payment_type` - (Required, ForceNew, String) Payment type. Valid values:
+  - `PayAsYouGo`: Pay-as-you-go.
+  - `Subscription`: Subscription.
+* `resource_group_id` - (Optional, Computed, String) The ID of the destination resource group.
+* `spec` - (Optional, ForceNew, String) Gateway specification:
+  - apigw.small.x1: Small specification.
+* `tags` - (Optional, Map) The tag of the resource
+* `vswitch` - (Optional, ForceNew, Set) The vSwitch associated with the gateway. See [`vswitch`](#vswitch) below.
+* `vpc` - (Optional, ForceNew, Set) The Virtual Private Cloud (VPC) associated with the gateway. See [`vpc`](#vpc) below.
+* `zone_config` - (Required, Set) The availability zone selection option for the gateway. See [`zone_config`](#zone_config) below. **Note: The parameter is immutable after resource creation. This parameter is not returned by the API and must be manually configured after import.**
+
+* `zones` - (Optional, ForceNew, Computed, List) The list of zones associated with the gateway. See [`zones`](#zones) below.
+
+---
+
+### `log_config`
+
+The log_config supports the following:
+
+* `sls` - (Optional, Set) The Simple Log Service configuration for the gateway. See [`sls`](#log_config-sls) below.
+
+---
+
+### `log_config-sls`
+
+The log_config-sls supports the following:
+* `enable` - (Optional, Computed, Bool) Whether to enable Simple Log Service for the gateway. If omitted, the current setting on the gateway is preserved instead of being planned back to `false`.
+* `project_name` - (Optional, String, Available since v2.5.0) The name of an existing SLS project. It takes effect together with `enable`: when `enable` is `true`, the gateway writes its logs to this project. When `enable` is `false`, the project name is kept in the gateway configuration but logging stays disabled. If omitted, the SLS project currently configured on the gateway is preserved instead of being planned back to empty. Changing or explicitly removing this value updates the log configuration of the gateway in place.
+
+---
+
+### `network_access_config`
+
+The network_access_config supports the following:
+
+* `type` - (Optional, String) The network access type of the gateway instance.
+
+---
+
+### `vswitch`
+
+The vswitch supports the following:
+
+* `vswitch_id` - (Optional, ForceNew, String) The ID of the virtual switch.
+
+---
+
+### `vpc`
+
+The vpc supports the following:
+
+* `vpc_id` - (Required, ForceNew, String) The ID of the VPC network associated with the gateway.
+
+---
+
+### `zone_config`
+
+The zone_config supports the following:
+
+* `select_option` - (Required, String) Zone selection option. Valid values: `Auto`, `Manual`.
+
+---
+
+### `zones`
+
+The zones supports the following:
+
+* `vswitch_id` - (Optional, ForceNew, String) The ID of the virtual switch in the availability zone.
+* `zone_id` - (Optional, ForceNew, String) The ID of the availability zone for the gateway.
+
+## Attributes Reference
+
+The following attributes are exported:
+
+* `id` - The ID of the resource supplied above.
+* `create_from` - (String) The source from which the gateway was created.
+* `create_time` - (Int) The creation timestamp. Unit: milliseconds.
+* `environments` - The list of environments associated with the gateway.
+* `expire_time` - (Int) Timestamp indicating when the subscription expires. Unit: milliseconds.
+* `load_balancers` - The list of Gateway ingress addresses.
+* `security_group` - The security group of the gateway.
+* `status` - (String) The status of the gateway.
+* `target_version` - (String) The target version of the gateway instance.
+* `update_time` - (Int) The timestamp when the gateway was last updated. Unit: milliseconds.
+* `vswitch` - The vSwitch associated with the gateway.
+* `version` - (String) The current running version of the gateway instance.
+* `vpc` - The Virtual Private Cloud (VPC) associated with the gateway.
+* `zones` - The list of zones associated with the gateway.
+
+---
+
+### `environments`
+
+The environments supports the following attributes:
+
+* `alias` - (String) The alias of the environment.
+* `environment_id` - (String) The ID of the environment.
+* `name` - (String) The name of the environment.
+
+---
+
+### `load_balancers`
+
+The load_balancers supports the following attributes:
+
+* `address` - (String) The address of the load balancer for the gateway.
+* `address_ip_version` - (String) The IP version of the load balancer.
+* `address_type` - (String) The load balancer address type.
+* `gateway_default` - (Bool) Indicates whether this is the default ingress address of the gateway.
+* `ipv4_addresses` - (List) The list of IPv4 addresses.
+* `ipv6_addresses` - (List) The list of IPv6 addresses.
+* `load_balancer_id` - (String) The ID of the load balancer associated with the gateway.
+* `mode` - (String) The load balancing provisioning mode for the gateway.
+* `ports` - The list of listening ports.
+* `status` - (String) The status of the load balancer.
+* `type` - (String) The type of the load balancer.
+
+---
+
+### `load_balancers-ports`
+
+The ports supports the following attributes:
+
+* `port` - (Int) The port number of the load balancer listener.
+* `protocol` - (String) The protocol of the load balancer listener.
+
+---
+
+### `security_group`
+
+The security_group supports the following attributes:
+
+* `name` - (String) The name of the security group.
+* `security_group_id` - (String) The ID of the security group.
+
+---
+
+### `vswitch`
+
+The vswitch supports the following attributes:
+
+* `name` - (String) The name of the virtual switch associated with the gateway.
+
+---
+
+### `vpc`
+
+The vpc supports the following attributes:
+
+* `name` - (String) The name of the VPC gateway.
+
+---
+
+### `zones`
+
+The zones supports the following attributes:
+
+* `name` - (String) The name of the availability zone for the gateway.
+
+## Timeouts
+
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
+
+* `create` - (Defaults to 11 mins) Used when create the Gateway.
+* `delete` - (Defaults to 5 mins) Used when delete the Gateway.
+* `update` - (Defaults to 5 mins) Used when update the Gateway.
+
+## Import
+
+APIG Gateway can be imported using the id, e.g.
+
+```shell
+$ terraform import alicloud_apig_gateway.example <gateway_id>
+```

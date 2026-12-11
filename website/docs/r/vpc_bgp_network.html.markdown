@@ -1,26 +1,42 @@
 ---
-subcategory: "VPC"
+subcategory: "Express Connect"
 layout: "alicloud"
 page_title: "Alicloud: alicloud_vpc_bgp_network"
-sidebar_current: "docs-alicloud-resource-vpc-bgp-network"
 description: |-
-  Provides a Alicloud VPC Bgp Network resource.
+  Provides a Alicloud Express Connect Bgp Network resource.
 ---
 
-# alicloud\_vpc\_bgp\_network
+# alicloud_vpc_bgp_network
 
-Provides a VPC Bgp Network resource.
+Provides a Express Connect Bgp Network resource.
 
-For information about VPC Bgp Network and how to use it, see [What is Bgp Network](https://www.alibabacloud.com/help/en/doc-detail/91267.html).
+For information about Express Connect Bgp Network and how to use it, see [What is Bgp Network](https://www.alibabacloud.com/help/en/express-connect/developer-reference/api-vpc-2016-04-28-addbgpnetwork-express-connect).
 
--> **NOTE:** Available in v1.153.0+.
+-> **NOTE:** Available since v1.153.0.
 
 ## Example Usage
 
 Basic Usage
 
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_vpc_bgp_network&exampleId=26b2e425-a7df-d13c-9a59-b23e7398f7dffb7a6a06&activeTab=example&spm=docs.r.vpc_bgp_network.0.26b2e425a7&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
+
 ```terraform
-data "alicloud_express_connect_physical_connections" "default" {}
+variable "name" {
+  default = "terraform-example"
+}
+
+data "alicloud_express_connect_physical_connections" "default" {
+  name_regex = "^preserved-NODELETING"
+}
+
+resource "random_integer" "default" {
+  min = 1
+  max = 2999
+}
 
 resource "alicloud_express_connect_virtual_border_router" "default" {
   local_gateway_ip           = "10.0.0.1"
@@ -28,42 +44,45 @@ resource "alicloud_express_connect_virtual_border_router" "default" {
   peering_subnet_mask        = "255.255.255.252"
   physical_connection_id     = data.alicloud_express_connect_physical_connections.default.connections.0.id
   virtual_border_router_name = var.name
-  vlan_id                    = 120
+  vlan_id                    = random_integer.default.id
   min_rx_interval            = 1000
   min_tx_interval            = 1000
   detect_multiplier          = 10
 }
 
-resource "alicloud_vpc_bgp_network" "example" {
-  dst_cidr_block = "example_value"
+resource "alicloud_vpc_bgp_network" "default" {
+  dst_cidr_block = "192.168.0.0/24"
   router_id      = alicloud_express_connect_virtual_border_router.default.id
 }
 ```
+
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_vpc_bgp_network&spm=docs.r.vpc_bgp_network.example&intl_lang=EN_US)
 
 ## Argument Reference
 
 The following arguments are supported:
 
-* `dst_cidr_block` - (Required, ForceNew) The CIDR block of the virtual private cloud (VPC) or vSwitch that you want to connect to a data center.
-* `router_id` - (Required, ForceNew) The ID of the vRouter associated with the router interface.
+* `dst_cidr_block` - (Required, ForceNew, String) The CIDR block of the virtual private cloud (VPC) or vSwitch that you want to connect to a data center.
+* `router_id` - (Required, ForceNew, String) The region ID of the virtual border router (VBR) group.
+* `vpc_id` - (Optional, ForceNew, String, Available since v1.260.1) The ID of the VPC.
 
 ## Attributes Reference
 
 The following attributes are exported:
 
-* `id` - The resource ID of Bgp Network. The value formats as `<router_id>:<dst_cidr_block>`.
-* `status` - The state of the advertised BGP network.
+* `id` - The ID of the resource supplied above.The value is formulated as `<router_id>:<dst_cidr_block>`.
+* `status` - (String) The state of the advertised BGP network.
 
-### Timeouts
+## Timeouts
 
-The `timeouts` block allows you to specify [timeouts](https://www.terraform.io/docs/configuration-0-11/resources.html#timeouts) for certain actions:
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
 
-* `create` - (Defaults to 3 mins) Used when create the Bgp Network.
-* `delete` - (Defaults to 1 mins) Used when delete the Bgp Network.
+* `create` - (Defaults to 5 mins) Used when create the Bgp Network.
+* `delete` - (Defaults to 5 mins) Used when delete the Bgp Network.
 
 ## Import
 
-VPC Bgp Network can be imported using the id, e.g.
+Express Connect Bgp Network can be imported using the id, which consists of router_id and dst_cidr_block, e.g.
 
 ```shell
 $ terraform import alicloud_vpc_bgp_network.example <router_id>:<dst_cidr_block>

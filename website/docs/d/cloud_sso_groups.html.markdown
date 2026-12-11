@@ -7,11 +7,11 @@ description: |-
   Provides a list of Cloud Sso Groups to the user.
 ---
 
-# alicloud\_cloud\_sso\_groups
+# alicloud_cloud_sso_groups
 
 This data source provides the Cloud Sso Groups of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.138.0+.
+-> **NOTE:** Available since v1.138.0.
 
 -> **NOTE:** Cloud SSO Only Support `cn-shanghai` And `us-west-1` Region
 
@@ -41,22 +41,29 @@ output "cloud_sso_group_id_2" {
 
 The following arguments are supported:
 
-* `directory_id` - (Required, ForceNew)  The ID of the Directory.
-* `ids` - (Optional, ForceNew, Computed)  A list of Group IDs.
-* `name_regex` - (Optional, ForceNew) A regex string to filter results by Group name.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
-* `provision_type` - (Optional, ForceNew) The ProvisionType of the Group. Valid values: `Manual`, `Synchronized`.
+* `directory_id` - (Required, String)  The ID of the Directory.
+* `ids` - (Optional, Computed, List)  A list of Group IDs.
+* `name_regex` - (Optional, String) A regex string to filter results by Group name.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
+* `provision_type` - (Optional, String) The ProvisionType of the Group. Valid values: `Manual`, `Synchronized`.
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `names` - A list of Group names.
-* `groups` - A list of Cloud Sso Groups. Each element contains the following attributes:
-	* `create_time` - The Created Time of the Directory.
-	* `description` - The Description of the Directory.
-	* `directory_id` -  The ID of the Directory.
-	* `group_id` - The Group ID of the group.
-	* `group_name` - The Name of the group.
-	* `id` - The ID of the Group.
-	* `provision_type` - The Provision Type of the Group. Valid values: `Manual`, `Synchronized`.
+* `names` - (List) A list of Group names.
+* `groups` - A list of Cloud Sso Groups.
+
+---
+
+### `groups`
+
+The groups supports the following attributes:
+
+* `create_time` - (String) The Created Time of the Directory.
+* `description` - (String) The Description of the Directory.
+* `directory_id` -  (String) The ID of the Directory.
+* `group_id` - (String) The Group ID of the group.
+* `group_name` - (String) The Name of the group.
+* `id` - (String) The ID of the Group.
+* `provision_type` - (String) The Provision Type of the Group. Valid values: `Manual`, `Synchronized`.

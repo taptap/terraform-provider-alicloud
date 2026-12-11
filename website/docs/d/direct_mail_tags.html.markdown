@@ -7,11 +7,11 @@ description: |-
   Provides a list of Direct Mail Tags to the user.
 ---
 
-# alicloud\_direct\_mail\_tags
+# alicloud_direct_mail_tags
 
 This data source provides the Direct Mail Tags of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.144.0+.
+-> **NOTE:** Available since v1.144.0.
 
 ## Example Usage
 
@@ -38,16 +38,23 @@ output "direct_mail_tag_id_2" {
 
 The following arguments are supported:
 
-* `ids` - (Optional, ForceNew, Computed)  A list of Tag IDs.
-* `name_regex` - (Optional, ForceNew) A regex string to filter results by Tag name.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
+* `ids` - (Optional, Computed, List)  A list of Tag IDs.
+* `name_regex` - (Optional, String) A regex string to filter results by Tag name.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `names` - A list of Tag names.
-* `tags` -  A list of Direct Mail Tags. Each element contains the following attributes:
-    * `id` - The ID of the tag.
-    * `tag_id` - The ID of the tag.
-    * `tag_name` - The name of the tag.
+* `names` - (List) A list of Tag names.
+* `tags` -  A list of Direct Mail Tags.
+
+---
+
+### `tags`
+
+The tags supports the following attributes:
+
+* `id` - (String) The ID of the tag.
+* `tag_id` - (String) The ID of the tag.
+* `tag_name` - (String) The name of the tag.

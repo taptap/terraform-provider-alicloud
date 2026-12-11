@@ -7,11 +7,11 @@ description: |-
   Provides a list of Api Gateway Log Configs to the user.
 ---
 
-# alicloud\_api\_gateway\_log\_configs
+# alicloud_api_gateway_log_configs
 
 This data source provides the Api Gateway Log Configs of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.185.0+.
+-> **NOTE:** Available since v1.185.0.
 
 ## Example Usage
 
@@ -39,17 +39,24 @@ output "api_gateway_log_config_id_2" {
 
 The following arguments are supported:
 
-* `ids` - (Optional, ForceNew, Computed)  A list of Log Config IDs.
-* `log_type` - (Optional, ForceNew) The type the of log. Valid values: `PROVIDER`.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
+* `ids` - (Optional, Computed, List)  A list of Log Config IDs.
+* `log_type` - (Optional, String) The type the of log. Valid values: `PROVIDER`.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `configs` - A list of Api Gateway Log Configs. Each element contains the following attributes:
-	* `id` - The ID of the Log Config.
-	* `log_type` - The type the of log.
-	* `sls_project` - The name of the Project.
-	* `sls_log_store` - The name of the Log Store.
-	* `region_id` - The region ID of the Log Config.
+* `configs` - A list of Api Gateway Log Configs.
+
+---
+
+### `configs`
+
+The configs supports the following attributes:
+
+* `id` - (String) The ID of the Log Config.
+* `log_type` - (String) The type the of log.
+* `sls_project` - (String) The name of the Project.
+* `sls_log_store` - (String) The name of the Log Store.
+* `region_id` - (String) The region ID of the Log Config.

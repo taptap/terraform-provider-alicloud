@@ -7,26 +7,43 @@ description: |-
   Provides a Alicloud logtail config resource.
 ---
 
-# alicloud\_logtail\_config
+# alicloud_logtail_config
 
-The Logtail access service is a log collection agent provided by Log Service. 
+The Logtail access service is a log collection agent provided by Log Service.
 You can use Logtail to collect logs from servers such as Alibaba Cloud Elastic
 Compute Service (ECS) instances in real time in the Log Service console. [Refer to details](https://www.alibabacloud.com/help/doc-detail/29058.htm
 )
+
+-> **NOTE:** Available since v1.93.0.
+
+-> **NOTE:** SLS pipeline configs cannot be imported or managed by this resource: the import fails with an explicit error. Please use [`alicloud_sls_logtail_pipeline_config`](sls_logtail_pipeline_config.html.markdown) (available since v1.273.0) to import and manage them with the id `<project>:<config_name>`.
+
+-> **NOTE:** If an older provider version already imported a pipeline config into this resource (the state `input_detail` starts with `[Warning!]`), refresh now fails with the explicit error above and blocks plan/apply/destroy. Remove the resource from the state with `terraform state rm alicloud_logtail_config.<name>` and manage it with `alicloud_sls_logtail_pipeline_config` instead.
 
 ## Example Usage
 
 Basic Usage
 
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_logtail_config&exampleId=df68fc12-a946-986f-b2b3-3eb87aa06f86258bed1a&activeTab=example&spm=docs.r.logtail_config.0.df68fc12a9&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
+
 ```terraform
+resource "random_integer" "default" {
+  max = 99999
+  min = 10000
+}
+
 resource "alicloud_log_project" "example" {
-  name        = "test-tf"
-  description = "create by terraform"
+  project_name = "terraform-example-${random_integer.default.result}"
+  description  = "terraform-example"
 }
 
 resource "alicloud_log_store" "example" {
-  project               = alicloud_log_project.example.name
-  name                  = "tf-test-logstore"
+  project_name          = alicloud_log_project.example.project_name
+  logstore_name         = "example-store"
   retention_period      = 3650
   shard_count           = 3
   auto_split            = true
@@ -35,38 +52,51 @@ resource "alicloud_log_store" "example" {
 }
 
 resource "alicloud_logtail_config" "example" {
-  project      = alicloud_log_project.example.name
-  logstore     = alicloud_log_store.example.name
+  project      = alicloud_log_project.example.project_name
+  logstore     = alicloud_log_store.example.logstore_name
   input_type   = "file"
-  log_sample   = "test"
-  name         = "tf-log-config"
+  name         = "terraform-example"
   output_type  = "LogService"
-  input_detail = file("config.json")
+  input_detail = <<DEFINITION
+   {
+  "logPath": "/logPath",
+  "filePattern": "access.log",
+  "logType": "json_log",
+  "topicFormat": "default",
+  "discardUnmatch": false,
+  "enableRawLog": true,
+  "fileEncoding": "gbk",
+  "maxDepth": 10
+ }
+  DEFINITION
 }
 ```
 
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_logtail_config&spm=docs.r.logtail_config.example&intl_lang=EN_US)
+
 ## Module Support
 
-You can use the existing [sls-logtail module](https://registry.terraform.io/modules/terraform-alicloud-modules/sls-logtail/alicloud) 
+You can use the existing [sls-logtail module](https://registry.terraform.io/modules/terraform-alicloud-modules/sls-logtail/alicloud)
 to create logtail config, machine group, install logtail on ECS instances and join instances into machine group one-click.
 
 ## Argument Reference
 
 The following arguments are supported:
 
-* `project` - (Required, ForceNew) The project name to the log store belongs.
-* `logstore` - (Required, ForceNew) The log store name to the query index belongs.
-* `input_type` - (Required) The input type. Currently only two types of files and plugin are supported.
-* `log_sample` - （Optional）The log sample of the Logtail configuration. The log size cannot exceed 1,000 bytes.
-* `name` - (Required, ForceNew) The Logtail configuration name, which is unique in the same project.
-* `output_type` - (Required) The output type. Currently, only LogService is supported.
-* `input_detail` - (Required) The logtail configure the required JSON files. ([Refer to details](https://www.alibabacloud.com/help/doc-detail/29058.htm))
+* `project` - (Required, ForceNew, String) The project name to the log store belongs.
+* `logstore` - (Required, ForceNew, String) The log store name to the query index belongs.
+* `input_type` - (Required, String) The input type. Currently only two types of files and plugin are supported. Valid values: `file`, `plugin`.
+* `log_sample` - (Optional, String) The log sample of the Logtail configuration. The log size cannot exceed 1,000 bytes.
+* `name` - (Required, ForceNew, String) The Logtail configuration name, which is unique in the same project.
+* `output_type` - (Required, ForceNew, String) The output type. Currently, only LogService is supported. Valid values: `LogService`.
+* `input_detail` - (Required, String) The logtail configure the required JSON files. ([Refer to details](https://www.alibabacloud.com/help/doc-detail/29058.htm))
 
 ## Attributes Reference
 
 The following attributes are exported:
 
 * `id` - The ID of the log store index. It formats of `<project>:<logstore>:<config_name>`.
+* `last_modify_time` - (Computed, String) This parameter is auto generated by server, please do not fill in.
 
 ## Import
 

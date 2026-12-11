@@ -1,5 +1,5 @@
 ---
-subcategory: "DNS"
+subcategory: "Alidns"
 layout: "alicloud"
 page_title: "Alicloud: alicloud_alidns_domains"
 sidebar_current: "docs-alicloud-datasource-alidns-domains"
@@ -7,11 +7,11 @@ description: |-
     Provides a list of domains available to the user.
 ---
 
-# alicloud\_alidns\_domains
+# alicloud_alidns_domains
 
 This data source provides a list of Alidns Domains in an Alibaba Cloud account according to the specified filters.
 
--> **NOTE:**  Available in 1.95.0+.
+-> **NOTE:** Available since v1.95.0.
 
 ## Example Usage
 
@@ -30,52 +30,69 @@ output "first_domain_id" {
 
 The following arguments are supported:
 
-* `domain_name_regex` - (Optional) A regex string to filter results by the domain name. 
-* `group_name_regex` - (Optional)  A regex string to filter results by the group name.
-* `ali_domain` - (Optional, type: bool) Specifies whether the domain is from Alibaba Cloud or not.
-* `instance_id` - (Optional) Cloud analysis product ID.
-* `version_code` - (Optional) Cloud analysis version code.
-* `ids` (Optional) - A list of domain IDs.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
-* `resource_group_id` - (Optional, ForceNew, Available in 1.59.0+) The Id of resource group which the dns belongs.
-* `group_id` - (Optional, ForceNew) Domain group ID, if not filled, the default is all groups.
-* `key_word` - (Optional, ForceNew) The keywords are searched according to the `%KeyWord%` mode, which is not case sensitive.
-* `lang` - (Optional, ForceNew) User language.
-* `search_mode` - (Optional) Search mode, `LIKE` fuzzy search, `EXACT` exact search.
-* `starmark` - (Optional) Whether to query the domain name star.
-* `tags` - (Optional) A mapping of tags to assign to the resource.
+* `domain_name_regex` - (Optional, String) A regex string to filter results by the domain name.
+* `group_name_regex` - (Optional, String)  A regex string to filter results by the group name.
+* `ali_domain` - (Optional, Bool) Specifies whether the domain is from Alibaba Cloud or not.
+* `instance_id` - (Optional, String) Cloud analysis product ID.
+* `version_code` - (Optional, String) Cloud analysis version code.
+* `ids` - (Optional, Computed, List) A list of domain IDs.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
+* `resource_group_id` - (Optional, String, Available in 1.59.0+) The Id of resource group which the dns belongs.
+* `group_id` - (Optional, String) Domain group ID, if not filled, the default is all groups.
+* `key_word` - (Optional, String) The keywords are searched according to the `%KeyWord%` mode, which is not case sensitive.
+* `lang` - (Optional, String) User language.
+* `search_mode` - (Optional, String) Search mode, `LIKE` fuzzy search, `EXACT` exact search.
+* `starmark` - (Optional, Bool) Whether to query the domain name star.
+* `tags` - (Optional, Map) A mapping of tags to assign to the resource.
+* `enable_details` - (Optional, Bool) Default to `false`. Set it to `true` can output more details about resource attributes.
 
 ## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `ids` - A list of domain IDs.
-* `names` - A list of domain names.
-* `domains` - A list of domains. Each element contains the following attributes:
-  * `domain_id` - ID of the domain.
-  * `domain_name` - Name of the domain.
-  * `ali_domain` - Indicates whether the domain is an Alibaba Cloud domain.
-  * `group_id` - Id of group that contains the domain.
-  * `group_name` - Name of group that contains the domain.
-  * `instance_id` - Cloud analysis product ID of the domain.
-  * `version_code` - Cloud analysis version code of the domain.
-  * `puny_code` - Punycode of the Chinese domain.
-  * `dns_servers` - DNS list of the domain in the analysis system.
-  * `resource_group_id` - The Id of resource group which the dns belongs.
-  * `dns_servers` - DNS list of domain names in the resolution system.
-  * `id` - The Id of resource.
-  * `in_black_hole` - Whether it is in black hole.
-  * `in_clean` - Whether it is cleaning.
-  * `min_ttl` - Minimum TTL.
-  * `version_code` - Cloud resolution version ID.
-  * `record_line_tree_json` - Tree-like analytical line list.
-  * `region_lines` - Whether it is a regional route.
-  * `remark` - The Id of resource group which the dns belongs.
-  * `slave_dns` - Whether to allow auxiliary dns.
-  * `available_ttls` - List of available TTLs.
-  * `record_lines` - Parse the line data list.
-    * `father_code` - The code of the parent line, or empty if there is none.
-    * `line_display_name` - Parent line display name.
-    * `line_code` - Sub-line Code.
-    * `line_name` - Sub-line display name.
+* `ids` - (List) A list of domain IDs.
+* `names` - (List) A list of domain names.
+* `domains` - A list of domains.
 
+---
+
+### `domains`
+
+The domains supports the following attributes:
+
+* `domain_id` - (String) ID of the domain.
+* `domain_name` - (String) Name of the domain.
+* `ali_domain` - (Bool) Indicates whether the domain is an Alibaba Cloud domain.
+* `group_id` - (String) Id of group that contains the domain.
+* `group_name` - (String) Name of group that contains the domain.
+* `instance_id` - (String) Cloud analysis product ID of the domain.
+* `version_code` - (String) Cloud analysis version code of the domain.
+* `version_name` - (String) Cloud analysis version name of the domain.
+* `puny_code` - (String) Punycode of the Chinese domain.
+* `dns_servers` - (List) DNS list of the domain in the analysis system.
+* `resource_group_id` - (String) The Id of resource group which the dns belongs.
+* `dns_servers` - (List) DNS list of domain names in the resolution system.
+* `id` - (String) The Id of resource.
+* `in_black_hole` - (Bool) Whether it is in black hole.
+* `line_type` - (String) The type of the DNS request line.
+* `in_clean` - (Bool) Whether it is cleaning.
+* `min_ttl` - (Int) Minimum TTL.
+* `version_code` - (String) Cloud resolution version ID.
+* `record_line_tree_json` - (String) Tree-like analytical line list.
+* `region_lines` - (Bool) Whether it is a regional route.
+* `remark` - (String) The Id of resource group which the dns belongs.
+* `slave_dns` - (Bool) Whether to allow auxiliary dns.
+* `available_ttls` - (List) List of available TTLs.
+* `tags` - (Map) Tags of the domain.
+* `record_lines` - Parse the line data list.
+
+---
+
+### `domains-record_lines`
+
+The record_lines supports the following attributes:
+
+* `father_code` - (String) The code of the parent line, or empty if there is none.
+* `line_display_name` - (String) Parent line display name.
+* `line_code` - (String) Sub-line Code.
+* `line_name` - (String) Sub-line display name.

@@ -1,5 +1,5 @@
 ---
-subcategory: "Message Notification Service (MNS)"
+subcategory: "Message Service"
 layout: "alicloud"
 page_title: "Alicloud: alicloud_mns_topic"
 sidebar_current: "docs-alicloud-resource-mns-topic"
@@ -7,13 +7,13 @@ description: |-
   Provides a Alicloud MNS Topic resource.
 ---
 
-# alicloud\_mns\_topic
+# alicloud_mns_topic
 
 Provides a MNS topic resource.
 
 -> **NOTE:** Terraform will auto build a mns topic  while it uses `alicloud_mns_topic` to build a mns topic resource.
 
--> **DEPRECATED:**  This resource has been deprecated from version `1.188.0`. Please use new resource [message_service_topic](https://www.terraform.io/docs/providers/alicloud/r/message_service_topic).
+-> **DEPRECATED:**  This resource has been deprecated from version `1.188.0`. Please use new resource [message_service_topic](https://registry.terraform.io/providers/aliyun/alicloud/latest/docs/resources/message_service_topic).
 
 ## Example Usage
 
@@ -27,13 +27,15 @@ resource "alicloud_mns_topic" "topic" {
 }
 ```
 
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_mns_topic&spm=docs.r.mns_topic.example&intl_lang=EN_US)
+
 ## Argument Reference
 
 The following arguments are supported:
 
-* `name` - (Required, ForceNew)Two topics on a single account in the same region cannot have the same name. A topic name must start with an English letter or a digit, and can contain English letters, digits, and hyphens, with the length not exceeding 256 characters.
-* `maximum_message_size` - (Optional)This indicates the maximum length, in bytes, of any message body sent to the topic. Valid value range: 1024-65536, i.e., 1K to 64K. Default value to 65536.
-* `logging_enabled` - (Optional) Is logging enabled? true or false. Default value to false.
+* `name` - (Required, ForceNew, String)Two topics on a single account in the same region cannot have the same name. A topic name must start with an English letter or a digit, and can contain English letters, digits, and hyphens, with the length not exceeding 256 characters.
+* `maximum_message_size` - (Optional, Int)This indicates the maximum length, in bytes, of any message body sent to the topic. Valid value range: 1024-65536, i.e., 1K to 64K. Default value to 65536.
+* `logging_enabled` - (Optional, Bool) Is logging enabled? true or false. Default value to false.
 
 ## Attributes Reference
 

@@ -7,56 +7,70 @@ description: |-
   Provides a Alicloud Application Load Balancer (ALB) Acl resource.
 ---
 
-# alicloud\_alb\_acl
+# alicloud_alb_acl
 
 Provides a Application Load Balancer (ALB) Acl resource.
 
-For information about ALB Acl and how to use it, see [What is Acl](https://www.alibabacloud.com/help/doc-detail/200280.html).
+For information about ALB Acl and how to use it, see [What is Acl](https://www.alibabacloud.com/help/en/slb/application-load-balancer/developer-reference/api-alb-2020-06-16-createacl).
 
--> **NOTE:** Available in v1.133.0+.
+-> **NOTE:** Available since v1.133.0.
 
 ## Example Usage
 
 Basic Usage
 
-```terraform
-resource "alicloud_alb_acl" "example" {
-  acl_name = "example_value"
-  acl_entries {
-    description = "example_value"
-    entry       = "10.0.0.0/24"
-  }
-}
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_alb_acl&exampleId=167b3f5a-4d43-5880-f879-aafc5c887471944649c1&activeTab=example&spm=docs.r.alb_acl.0.167b3f5a4d&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
 
+```terraform
+data "alicloud_resource_manager_resource_groups" "default" {}
+
+resource "alicloud_alb_acl" "default" {
+  acl_name          = "tf_example"
+  resource_group_id = data.alicloud_resource_manager_resource_groups.default.groups.0.id
+}
 ```
+
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_alb_acl&spm=docs.r.alb_acl.example&intl_lang=EN_US)
 
 ## Argument Reference
 
 The following arguments are supported:
 
-* `acl_entries` - (Optional) The list of the ACL entries. You can add up to `20` entries in each call.  **NOTE:** "Field 'acl_entries' has been deprecated from provider version 1.166.0 and it will be removed in the future version. Please use the new resource 'alicloud_alb_acl_entry_attachment'.",
-* `acl_name` - (Required) The name of the ACL. The name must be `2` to `128` characters in length, and can contain letters, digits, hyphens (-) and underscores (_). It must start with a letter.
-* `dry_run` - (Optional) Specifies whether to precheck the API request. 
-* `resource_group_id` - (Optional, Computed, ForceNew) The ID of the resource group.
-* `tags` - (Optional) A mapping of tags to assign to the resource.
+* `acl_entries` - (Optional, Deprecated from v1.166.0+) The list of the ACL entries. You can add up to `20` entries in each call.  See [`acl_entries`](#acl_entries) below for details.
 
-#### Block acl_entries
+  -> **NOTE:** "Field `acl_entries` has been deprecated from provider version 1.166.0 and it will be removed in the future version. Please use the new resource `alicloud_alb_acl_entry_attachment`.",
+* `acl_name` - (Optional, String) The name of the ACL. The name must be `2` to `128` characters in length, and can contain letters, digits, hyphens (-) and underscores (_). It must start with a letter.
+* `dry_run` - (Optional, Bool) Specifies whether to precheck the API request.
+* `resource_group_id` - (Optional, ForceNew, Computed, String) The ID of the resource group.
+* `tags` - (Optional, Map) A mapping of tags to assign to the resource.
 
-The acl_entries supports the following: 
+---
 
-* `description` - (Optional) The description of the ACL entry. The description must be `1` to `256` characters in length, and can contain letters, digits, hyphens (-), forward slashes (/), periods (.),and underscores (_). It can also contain Chinese characters.
-* `entry` - (Optional) The IP address for the ACL entry.
+### `acl_entries`
+
+The acl_entries supports the following:
+
+* `description` - (Optional, Computed, String) The description of the ACL entry. The description must be `1` to `256` characters in length, and can contain letters, digits, hyphens (-), forward slashes (/), periods (.),and underscores (_). It can also contain Chinese characters.
+* `entry` - (Optional, Computed, String) The IP address for the ACL entry.
+* `status` - (Computed, String) The status of the ACL entry. Valid values:
+  - `Adding`: The ACL entry is being added.
+  - `Available`: The ACL entry is added and available.
+  - `Removing`: The ACL entry is being removed.
 
 ## Attributes Reference
 
 The following attributes are exported:
 
 * `id` - The resource ID in terraform of Acl.
-* `status` - The state of the ACL. Valid values:`Provisioning`, `Available` and `Configuring`. `Provisioning`: The ACL is being created. `Available`: The ACL is available. `Configuring`: The ACL is being configured.
+* `status` - (String) The state of the ACL. Valid values:`Provisioning`, `Available` and `Configuring`. `Provisioning`: The ACL is being created. `Available`: The ACL is available. `Configuring`: The ACL is being configured.
 
-### Timeouts
+## Timeouts
 
-The `timeouts` block allows you to specify [timeouts](https://www.terraform.io/docs/configuration-0-11/resources.html#timeouts) for certain actions:
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
 
 * `create` - (Defaults to 16 mins) Used when create the Acl.
 * `delete` - (Defaults to 16 mins) Used when delete the Acl.

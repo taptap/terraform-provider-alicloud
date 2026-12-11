@@ -7,11 +7,11 @@ description: |-
   Provides a list of ECI available zones to the user.
 ---
 
-# alicloud\_eci\_zones
+# alicloud_eci_zones
 
-This data source provides the available zones with the Application Load Balancer (ALB) Instance of the current Alibaba Cloud user.
+This data source provides the available zones with the Elastic Container Instance (ECI) of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.145.0+.
+-> **NOTE:** Available since v1.145.0.
 
 ## Example Usage
 
@@ -29,12 +29,19 @@ output "first_eci_zones_id" {
 
 The following arguments are supported:
 
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `zones` - A list of eci Instance zones. Each element contains the following attributes:
-	* `zone_ids` - The list of available zone ids.
-	* `region_endpoint` - The endpoint of the region.
+* `zones` - A list of eci Instance zones.
+
+---
+
+### `zones`
+
+The zones supports the following attributes:
+
+* `zone_ids` - (List) The list of available zone ids.
+* `region_endpoint` - (String) The endpoint of the region.

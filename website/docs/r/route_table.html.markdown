@@ -2,68 +2,88 @@
 subcategory: "VPC"
 layout: "alicloud"
 page_title: "Alicloud: alicloud_route_table"
-sidebar_current: "docs-alicloud-resource-route-table"
 description: |-
-  Provides a Alicloud Route Table resource.
+  Provides a Alicloud VPC Route Table resource.
 ---
 
-# alicloud\_route_table
+# alicloud_route_table
 
-Provides a route table resource to add customized route tables.
-
--> **NOTE:** Terraform will auto build route table instance while it uses `alicloud_route_table` to build a route table resource.
+Provides a VPC Route Table resource.
 
 Currently, customized route tables are available in most regions apart from China (Beijing), China (Hangzhou), and China (Shenzhen) regions.
-For information about route table and how to use it, see [What is Route Table](https://www.alibabacloud.com/help/doc-detail/87057.htm).
+
+For information about VPC Route Table and how to use it, see [What is Route Table](https://www.alibabacloud.com/help/doc-detail/87057.htm).
+
+-> **NOTE:** Available since v1.0.0.
 
 ## Example Usage
 
 Basic Usage
 
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_route_table&exampleId=c2b5af1e-8597-80df-ac9a-9331ae5cfd05780a6274&activeTab=example&spm=docs.r.route_table.0.c2b5af1e85&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
+
 ```terraform
-resource "alicloud_vpc" "foo" {
-  cidr_block = "172.16.0.0/12"
-  vpc_name   = "vpc-example-name"
+variable "name" {
+  default = "terraform-example"
 }
 
-resource "alicloud_route_table" "foo" {
-  vpc_id           = alicloud_vpc.foo.id
-  route_table_name = "route-table-example-name"
-  description      = "route-table-example-description"
+resource "alicloud_vpc" "defaultVpc" {
+  vpc_name = var.name
+}
+
+
+resource "alicloud_route_table" "default" {
+  description      = "test-description"
+  vpc_id           = alicloud_vpc.defaultVpc.id
+  route_table_name = var.name
+  associate_type   = "VSwitch"
 }
 ```
+
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_route_table&spm=docs.r.route_table.example&intl_lang=EN_US)
 
 ## Argument Reference
 
 The following arguments are supported:
 
-* `vpc_id` - (Required, ForceNew) The vpc_id of the route table, the field can't be changed.
-* `name` - (Optional) Field `name` has been deprecated from provider version 1.119.1. New field `route_table_name` instead.
-* `route_table_name` - (Optional, Available in v1.119.1+) The name of the route table.
-* `description` - (Optional) The description of the route table instance.
-* `tags` - (Optional, Available in v1.55.3+) A mapping of tags to assign to the resource.
+* `associate_type` - (Optional, ForceNew, Computed, String) The type of cloud resource that is bound to the routing table. Value:
+  - `VSwitch`: switch.
+  - `Gateway`:IPv4 Gateway.
+* `description` - (Optional, String) Description of the routing table.
+* `route_propagation_enable` - (Optional, Computed, Bool, Available since v1.245.0) Route Table Receive Propagate Route State
+* `route_table_name` - (Optional, Computed, String) The name of the routing table.
+* `tags` - (Optional, Map) The tag
+* `vpc_id` - (Required, ForceNew, String) The ID of VPC.
+
+The following arguments will be discarded. Please use new fields as soon as possible:
+
+* `name` - (Deprecated since v1.119.1, String). Field `name` has been deprecated from provider version 1.119.1. New field `route_table_name` instead.
 
 ## Attributes Reference
 
 The following attributes are exported:
 
-* `id` - The ID of the route table instance id.
-* `status` - (Available in v1.119.1+) The status of the route table.
+* `id` - The ID of the resource supplied above.
+* `create_time` - (String) The creation time of the routing table
+* `resource_group_id` - (String) Resource group ID.
+* `status` - (String) Routing table state
 
-### Timeouts
+## Timeouts
 
--> **NOTE:** Available in 1.119.1+.
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
 
-The `timeouts` block allows you to specify [timeouts](https://www.terraform.io/docs/configuration-0-11/resources.html#timeouts) for certain actions:
-
-* `create` - (Defaults to 10 mins) Used when creating the route table (until it reaches the initial `Available` status). 
+* `create` - (Defaults to 10 mins) Used when create the Route Table.
+* `delete` - (Defaults to 5 mins) Used when delete the Route Table.
+* `update` - (Defaults to 5 mins) Used when update the Route Table.
 
 ## Import
 
-The route table can be imported using the id, e.g.
+VPC Route Table can be imported using the id, e.g.
 
 ```shell
-$ terraform import alicloud_route_table.foo vtb-abc123456
+$ terraform import alicloud_route_table.example <id>
 ```
-
-

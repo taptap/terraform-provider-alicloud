@@ -7,11 +7,11 @@ description: |-
   Provides a list of Mongodb Sharding Network Public Addresses to the user.
 ---
 
-# alicloud\_mongodb\_sharding\_network\_public\_addresses
+# alicloud_mongodb_sharding_network_public_addresses
 
 This data source provides the Mongodb Sharding Network Public Addresses of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.149.0+.
+-> **NOTE:** Available since v1.149.0.
 
 ## Example Usage
 
@@ -33,24 +33,31 @@ output "mongodb_sharding_network_public_address_db_instance_id_1" {
 
 The following arguments are supported:
 
-* `db_instance_id` - (Required, ForceNew) The db instance id.
-* `node_id` - (Optional, ForceNew) The ID of the `mongos`, `shard`, or `Configserver` node in the sharded cluster instance.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
-* `role` - (Optional, ForceNew) The role of the node. Valid values: `Primary` or `Secondary`.
+* `db_instance_id` - (Required, String) The db instance id.
+* `node_id` - (Optional, String) The ID of the `mongos`, `shard`, or `Configserver` node in the sharded cluster instance.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
+* `role` - (Optional, String) The role of the node. Valid values: `Primary` or `Secondary`.
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `addresses` - A list of Mongodb Sharding Network Addresses. Each element contains the following attributes:
-  * `db_instance_id` - The db instance id.
-  * `network_type` - The network type.
-  * `network_address` - The endpoint of the instance.
-  * `node_type` - The type of the node.
-  * `port` - The port number.
-  * `role` - The role of the node.
-  * `vpc_id` - The ID of the VPC.
-  * `expired_time` - The remaining duration of the classic network address. Unit: `seconds`.
-  * `ip_address` - The IP address of the instance.
-  * `vswitch_id` - The vSwitch ID of the VPC.
-  * `node_id` - The ID of the `mongos`, `shard`, or `Configserver` node in the sharded cluster instance.
+* `addresses` - A list of Mongodb Sharding Network Addresses.
+
+---
+
+### `addresses`
+
+The addresses supports the following attributes:
+
+* `db_instance_id` - (String) The db instance id.
+* `network_type` - (String) The network type.
+* `network_address` - (String) The endpoint of the instance.
+* `node_type` - (String) The type of the node.
+* `port` - (String) The port number.
+* `role` - (String) The role of the node.
+* `vpc_id` - (String) The ID of the VPC.
+* `expired_time` - (String) The remaining duration of the classic network address. Unit: `seconds`.
+* `ip_address` - (String) The IP address of the instance.
+* `vswitch_id` - (String) The vSwitch ID of the VPC.
+* `node_id` - (String) The ID of the `mongos`, `shard`, or `Configserver` node in the sharded cluster instance.

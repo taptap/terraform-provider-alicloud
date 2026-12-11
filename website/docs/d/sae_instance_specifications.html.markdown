@@ -7,11 +7,11 @@ description: |-
   Provides a list of Sae Instance Specifications to the user.
 ---
 
-# alicloud\_sae\_instance\_specifications
+# alicloud_sae_instance_specifications
 
 This data source provides the Sae Instance Specifications of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.139.0+.
+-> **NOTE:** Available since v1.139.0.
 
 ## Example Usage
 
@@ -29,20 +29,25 @@ output "sae_instance_specification_id_1" {
 
 The following arguments are supported:
 
-* `ids` - (Optional, ForceNew, Computed)  A list of Instance Specification IDs.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
+* `ids` - (Optional, Computed, List)  A list of Instance Specification IDs.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `specifications` - A list of Sae Instance Specifications. Each element contains the following attributes:
-	* `cpu` - CPU Size, Specifications for Micronucleus.
-	* `enable` - Whether the instance is available. The value description is as follows:
-	  * `true` - indicates that it is available.
-	  * `false` - means unavailable.
-	* `id` - The ID of the Instance Specification.
-	* `instance_specification_id` - The first ID of the resource.
-	* `memory` - The Memory specifications for the MB.
-	* `spec_info` - The specification configuration name.
-	* `version` - The specification configuration version.
+* `specifications` - A list of Sae Instance Specifications.
+
+---
+
+### `specifications`
+
+The specifications supports the following attributes:
+
+* `cpu` - (Int) CPU Size, Specifications for Micronucleus.
+* `enable` - (Bool) Whether the instance is available. `true` indicates that it is available, and `false` means unavailable.
+* `id` - (String) The ID of the Instance Specification.
+* `instance_specification_id` - (String) The first ID of the resource.
+* `memory` - (Int) The Memory specifications for the MB.
+* `spec_info` - (String) The specification configuration name.
+* `version` - (Int) The specification configuration version.

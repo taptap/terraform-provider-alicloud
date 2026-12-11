@@ -3,7 +3,7 @@ platform: linux
 
 image_resource:
   type: registry-image
-  source: {repository: golang, tag: 1.13.4}
+  source: {repository: golang, tag: 1.24.1}
 
 inputs:
   - name: terraform-provider-alicloud
@@ -20,6 +20,7 @@ params:
   TEST_CASE_CODE:        ""
   TEST_CASE_PREFIX:      "TestAccAlicloud"
   SWEEPER:               ""
+  SWEEP_ALL:             "false"
   CHECKOUT_REGION:       "false"
   ACCESS_URL:            ""
   ACCESS_USER_NAME:      ""
@@ -40,4 +41,6 @@ params:
   ALICLOUD_SECRET_KEY_MASTER: ""
   ALICLOUD_ACCESS_KEY_SLAVE: ""
   ALICLOUD_SECRET_KEY_SLAVE: ""
+  ENTERPRISE_ACCOUNT_ENABLED: ""
+  ALICLOUD_EXPRESS_CONNECT_UID: ""
 

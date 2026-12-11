@@ -7,16 +7,16 @@ description: |-
     Provides a collection of data disk and system disk types when create emr cluster according to the specified filters.
 ---
 
-# alicloud\_emr\_disk\_types
+# alicloud_emr_disk_types
 
-The `alicloud_emr_disk_types` data source provides a collection of data disk and 
+The `alicloud_emr_disk_types` data source provides a collection of data disk and
 system disk types available in Alibaba Cloud account when create a emr cluster.
 
--> **NOTE:** Available in 1.60.0+
+-> **NOTE:** Available since v1.60.0+.
 
 ## Example Usage
 
-```
+```terraform
 data "alicloud_emr_disk_types" "default" {
   destination_resource = "DataDisk"
   instance_charge_type = "PostPaid"
@@ -34,19 +34,26 @@ output "data_disk_type" {
 
 The following arguments are supported:
 
-* `destination_resource` - (Required) The destination resource of emr cluster instance
-* `instance_charge_type` - (Required) Filter the results by charge type. Valid values: `PrePaid` and `PostPaid`. Default to `PostPaid`.
-* `cluster_type` - (Required) The cluster type of the emr cluster instance. Possible values: `HADOOP`, `KAFKA`, `ZOOKEEPER`, `DRUID`.
-* `instance_type` - (Required) The ecs instance type of create emr cluster instance.
-* `zone_id` - (Optional) The Zone to create emr cluster instance.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
+* `destination_resource` - (Required, String) The destination resource of emr cluster instance. Valid values: `Zone`, `Network`, `InstanceType`, `SystemDisk`, `DataDisk`.
+* `instance_charge_type` - (Required, String) Filter the results by charge type. Valid values: `PrePaid` and `PostPaid`. Default to `PostPaid`.
+* `cluster_type` - (Required, String) The cluster type of the emr cluster instance. Possible values: `HADOOP`, `KAFKA`, `ZOOKEEPER`, `DRUID`.
+* `instance_type` - (Required, String) The ecs instance type of create emr cluster instance.
+* `zone_id` - (Optional, String) The Zone to create emr cluster instance.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
 
 ## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `ids` - A list of data disk and system disk type IDs. 
-* `types` - A list of emr instance types. Each element contains the following attributes:
-  * `value` - The value of the data disk or system disk
-  * `min` - The mininum value of the data disk to supported the specific instance type
-  * `max` - The maximum value of the data disk to supported the specific instance type
+* `ids` - (List) A list of data disk and system disk type IDs.
+* `types` - A list of emr instance types.
+
+---
+
+### `types`
+
+The types supports the following attributes:
+
+* `value` - (String) The value of the data disk or system disk
+* `min` - (Int) The mininum value of the data disk to supported the specific instance type
+* `max` - (Int) The maximum value of the data disk to supported the specific instance type

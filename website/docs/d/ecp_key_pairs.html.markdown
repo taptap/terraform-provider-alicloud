@@ -7,11 +7,11 @@ description: |-
   Provides a list of Ecp Key Pairs to the user.
 ---
 
-# alicloud\_ecp\_key\_pairs
+# alicloud_ecp_key_pairs
 
 This data source provides the Ecp Key Pairs of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.130.0+.
+-> **NOTE:** Available since v1.130.0.
 
 ## Example Usage
 
@@ -36,17 +36,24 @@ output "ecp_key_pair_id_2" {
 
 The following arguments are supported:
 
-* `ids` - (Optional, ForceNew, Computed)  A list of Key Pair IDs. Its element value is same as Key Pair Name.
-* `key_pair_finger_print` - (Optional, ForceNew) The Private Key of the Fingerprint.
-* `name_regex` - (Optional, ForceNew) A regex string to filter results by Key Pair name.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
+* `ids` - (Optional, Computed, List)  A list of Key Pair IDs. Its element value is same as Key Pair Name.
+* `key_pair_finger_print` - (Optional, String) The Private Key of the Fingerprint.
+* `name_regex` - (Optional, String) A regex string to filter results by Key Pair name.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `names` - A list of Key Pair names.
-* `pairs` - A list of Ecp Key Pairs. Each element contains the following attributes:
-	* `id` - The ID of the Key Pair. Its value is same as Queue Name.
-	* `key_pair_finger_print` - The Private Key of the Fingerprint.
-	* `key_pair_name` - The Key Name.
+* `names` - (List) A list of Key Pair names.
+* `pairs` - A list of Ecp Key Pairs.
+
+---
+
+### `pairs`
+
+The pairs supports the following attributes:
+
+* `id` - (String) The ID of the Key Pair. Its value is same as Queue Name.
+* `key_pair_finger_print` - (String) The Private Key of the Fingerprint.
+* `key_pair_name` - (String) The Key Name.

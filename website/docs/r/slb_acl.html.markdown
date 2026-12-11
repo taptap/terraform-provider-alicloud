@@ -1,13 +1,13 @@
 ---
-subcategory: "Classic Load Balancer (CLB)"
+subcategory: "Classic Load Balancer (SLB)"
 layout: "alicloud"
 page_title: "Alicloud: alicloud_slb_acl"
 sidebar_current: "docs-alicloud-resource-slb-acl"
 description: |-
-  Provides a Load Banlancer Access Control List resource.
+  Provides a Load Balancer Access Control List resource.
 ---
 
-# alicloud\_slb\_acl
+# alicloud_slb_acl
 
 An access control list contains multiple IP addresses or CIDR blocks.
 The access control list can help you to define multiple instance listening dimension,
@@ -33,48 +33,46 @@ For information about slb and how to use it, see [What is Server Load Balancer](
 
 For information about acl and how to use it, see [Configure an access control list](https://www.alibabacloud.com/help/doc-detail/70015.htm).
 
+-> **NOTE:** Available since v1.20.0.
 
 ## Example Usage
 
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_slb_acl&exampleId=0e9c45ca-74dc-f6c1-9742-a347a0c0f3bed90775c8&activeTab=example&spm=docs.r.slb_acl.0.0e9c45ca74&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
+
 ```terraform
-variable "name" {
-  default = "terraformslbaclconfig"
+resource "alicloud_slb_acl" "acl" {
+  name       = "terraformslbaclconfig"
+  ip_version = "ipv4"
 }
 
-variable "ip_version" {
-  default = "ipv4"
-}
-
-resource "alicloud_slb_acl" "default" {
-  name       = var.name
-  ip_version = var.ip_version
-  entry_list {
-    entry   = "10.10.10.0/24"
-    comment = "first"
-  }
-  entry_list {
-    entry   = "168.10.10.0/24"
-    comment = "second"
-  }
-}
 ```
+
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_slb_acl&spm=docs.r.slb_acl.example&intl_lang=EN_US)
 
 ## Argument Reference
 
 The following arguments are supported:
 
-* `name` - (Required) Name of the access control list.
-* `ip_version` - (Optional, ForceNew) The IP Version of access control list is the type of its entry (IP addresses or CIDR blocks). It values ipv4/ipv6. Our plugin provides a default ip_version: "ipv4".
-* `entry_list` - (Optional, Computed) A list of entry (CIDR blocks) to be added. It contains two sub-fields as `Entry Block` follows. **NOTE:** "Field 'entry_list' has been deprecated from provider version 1.162.0 and it will be removed in the future version. Please use the new resource 'alicloud_slb_acl_entry_attachment'.",
-* `tags` - (Optional, Available in v1.66.0+) A mapping of tags to assign to the resource.
-* `resource_group_id` - (Optional, ForceNew, Available in v1.67.0+) Resource group ID.
+* `name` - (Required, String) Name of the access control list.
+* `ip_version` - (Optional, ForceNew, String) The IP Version of access control list is the type of its entry (IP addresses or CIDR blocks). It values ipv4/ipv6. Our plugin provides a default `ip_version`: "ipv4". Valid values: `ipv4`, `ipv6`.
+* `entry_list` - (Deprecated from v1.162.0) A list of entry (CIDR blocks) to be added. It contains two sub-fields as `Entry Block` follows. See [`entry_list`](#entry_list) below.
 
-## Entry Block
+  -> **NOTE:** "Field `entry_list` has been deprecated from provider version 1.162.0 and it will be removed in the future version. Please use the new resource `alicloud_slb_acl_entry_attachment`.",
+* `tags` - (Optional, Map, Available in v1.66.0+) A mapping of tags to assign to the resource.
+* `resource_group_id` - (Optional, ForceNew, Computed, String, Available in v1.67.0+) Resource group ID.
+
+---
+
+### `entry_list`
 
 The entry mapping supports the following:
 
-* `entry` - (Optional, Computed) The CIDR blocks.
-* `comment` - (Optional, Computed) The comment of the entry.
+* `entry` - (Optional, Computed, String) The CIDR blocks.
+* `comment` - (Optional, Computed, String) The comment of the entry.
 
 ## Attributes Reference
 

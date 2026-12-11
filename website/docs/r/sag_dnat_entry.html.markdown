@@ -7,43 +7,59 @@ description: |-
   Provides a Sag DnatEntry resource.
 ---
 
-# alicloud\_sag\_dnat_entry
+# alicloud_sag_dnat_entry
 
 Provides a Sag DnatEntry resource. This topic describes how to add a DNAT entry to a Smart Access Gateway (SAG) instance to enable the DNAT function. By using the DNAT function, you can forward requests received by public IP addresses to Alibaba Cloud instances according to custom mapping rules.
 
-For information about Sag DnatEntry and how to use it, see [What is Sag DnatEntry](https://www.alibabacloud.com/help/doc-detail/124312.htm).
+For information about Sag DnatEntry and how to use it, see [What is Sag DnatEntry](https://www.alibabacloud.com/help/en/smart-access-gateway/latest/adddnatentry).
 
--> **NOTE:** Available in 1.63.0+
+-> **NOTE:** Available since v1.63.0.
 
--> **NOTE:** Only the following regions suppor. [`cn-shanghai`, `cn-shanghai-finance-1`, `cn-hongkong`, `ap-southeast-1`, `ap-southeast-2`, `ap-southeast-3`, `ap-southeast-5`, `ap-northeast-1`, `eu-central-1`]
+-> **NOTE:** Only the following regions suppor. [`cn-shanghai`, `cn-shanghai-finance-1`, `cn-hongkong`, `ap-southeast-1`, `ap-southeast-3`, `ap-southeast-5`, `ap-northeast-1`, `eu-central-1`]
 
 ## Example Usage
 
 Basic Usage
 
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_sag_dnat_entry&exampleId=0a75c941-e9e0-38bf-abfb-aff3c517ade8a8afe990&activeTab=example&spm=docs.r.sag_dnat_entry.0.0a75c941e9&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
+
 ```terraform
-resource "alicloud_sag_dnat_entry" "default" {
-  sag_id        = "sag-3rb1t3iagy3w0zgwy9"
-  type          = "Intranet"
-  ip_protocol   = "tcp"
-  external_ip   = "1.0.0.2"
-  external_port = "1"
-  internal_ip   = "10.0.0.2"
-  internal_port = "20"
+variable "sag_id" {
+  default = "sag-9bifkfaz***"
 }
+provider "alicloud" {
+  region = "cn-shanghai"
+}
+
+resource "alicloud_sag_dnat_entry" "default" {
+  sag_id        = var.sag_id
+  type          = "Intranet"
+  ip_protocol   = "any"
+  external_ip   = "172.32.0.2"
+  external_port = "any"
+  internal_ip   = "172.16.0.4"
+  internal_port = "any"
+}
+
 ```
+
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_sag_dnat_entry&spm=docs.r.sag_dnat_entry.example&intl_lang=EN_US)
+
 ## Argument Reference
 
 The following arguments are supported:
 
-* `sag_id` - (Required) The ID of the SAG instance.
-* `type` - (Required) The DNAT type. Valid values: Intranet: DNAT of private IP addresses. Internet: DNAT of public IP addresses
-* `ip_protocol` - (Required) The protocol type. Valid values: TCP: Forwards packets of the TCP protocol. UDP: Forwards packets of the UDP protocol. Any: Forwards packets of all protocols.
-* `external_ip` - (Optional) The external public IP address.when "type" is "Internet",automatically identify the external ip.
-* `external_port` - (Required) The public port.Value range: 1 to 65535 or "any".
-* `internal_ip` - (Required) The destination private IP address.
-* `internal_port` - (Required) The destination private port.Value range: 1 to 65535 or "any".
-
+* `sag_id` - (Required, ForceNew, String) The ID of the SAG instance.
+* `type` - (Required, ForceNew, String) The DNAT type. Valid values: `Internet`, `Intranet`. Internet: DNAT of public IP addresses
+* `ip_protocol` - (Required, ForceNew, String) The protocol type. Valid values: `any`, `tcp`, `udp`. UDP: Forwards packets of the UDP protocol. Any: Forwards packets of all protocols.
+* `external_ip` - (Optional, ForceNew, String) The external public IP address.when "type" is "Internet",automatically identify the external ip.
+* `external_port` - (Required, ForceNew, String) The public port.Value range: 1 to 65535 or "any".
+* `internal_ip` - (Required, ForceNew, String) The destination private IP address.
+* `internal_port` - (Required, ForceNew, String) The destination private port.Value range: 1 to 65535 or "any".
 
 ## Attributes Reference
 

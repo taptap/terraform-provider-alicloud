@@ -1,0 +1,17 @@
+CI:
+  - changed-files:
+      - any-glob-to-any-file:
+          - .github/**
+          - .aoneci/**
+          - ci/**
+          - scripts/**
+          - GNUmakefile
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file:
+          - go.mod
+          - go.sum
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - website/**/*

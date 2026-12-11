@@ -7,11 +7,11 @@ description: |-
   Provides a list of Oos Applications to the user.
 ---
 
-# alicloud\_oos\_applications
+# alicloud_oos_applications
 
 This data source provides the Oos Applications of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.145.0+.
+-> **NOTE:** Available since v1.145.0.
 
 ## Example Usage
 
@@ -35,21 +35,28 @@ output "oos_application_id_2" {
 
 The following arguments are supported:
 
-* `ids` - (Optional, ForceNew, Computed)  A list of Application IDs. Its element value is same as Application Name.
-* `name_regex` - (Optional, ForceNew) A regex string to filter results by Application name.
-* `tags` - (Optional, ForceNew) A mapping of tags to assign to the resource.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
+* `ids` - (Optional, Computed, List)  A list of Application IDs. Its element value is same as Application Name.
+* `name_regex` - (Optional, String) A regex string to filter results by Application name.
+* `tags` - (Optional, Map) A mapping of tags to assign to the resource.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `names` - A list of oss application names.
-* `applications` - A list of Oos Applications. Each element contains the following attributes:
-    * `application_name` - The name of the application.
-    * `create_time` - The Created time of the application.
-    * `update_time` - The Updated time of the application.
-    * `description` - Application group description information.
-    * `id` - The ID of the Application. The value is formate as <application_name>.
-    * `resource_group_id` - The ID of the resource group.
-    * `tags` - The tag of the resource.
+* `names` - (List) A list of oss application names.
+* `applications` - A list of Oos Applications.
+
+---
+
+### `applications`
+
+The applications supports the following attributes:
+
+* `application_name` - (String) The name of the application.
+* `create_time` - (String) The Created time of the application.
+* `update_time` - (String) The Updated time of the application.
+* `description` - (String) Application group description information.
+* `id` - (String) The ID of the Application. The value is formate as `<application_name>`.
+* `resource_group_id` - (String) The ID of the resource group.
+* `tags` - (Map) The tag of the resource.

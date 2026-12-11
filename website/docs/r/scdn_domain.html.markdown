@@ -7,13 +7,17 @@ description: |-
   Provides a Alicloud SCDN Domain resource.
 ---
 
-# alicloud\_scdn\_domain
+# alicloud_scdn_domain
 
 Provides a SCDN Domain resource.
 
-For information about SCDN Domain and how to use it, see [What is Domain](https://help.aliyun.com/document_detail/63672.html).
+For information about SCDN Domain and how to use it, see [What is Domain](https://www.alibabacloud.com/help/doc-detail/63672.html).
 
--> **NOTE:** Available in v1.131.0+.
+-> **NOTE:** Available since v1.131.0.
+
+-> **NOTE:** Alibaba Cloud SCDN has stopped new customer purchases from January 26, 2023, and you can choose to buy Alibaba Cloud DCDN products with more comprehensive acceleration and protection capabilities. If you are already a SCDN customer, you can submit a work order at any time to apply for a smooth migration to Alibaba Cloud DCDN products. In the future, we will provide better acceleration and security protection services in Alibaba Cloud DCDN, thank you for your understanding and cooperation.
+
+-> **DEPRECATED:**  This resource has been [deprecated](https://www.aliyun.com/product/scdn) from version `1.219.0`.
 
 ## Example Usage
 
@@ -33,51 +37,50 @@ resource "alicloud_scdn_domain" "example" {
 
 ```
 
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_scdn_domain&spm=docs.r.scdn_domain.example&intl_lang=EN_US)
+
 ## Argument Reference
 
 The following arguments are supported:
 
-* `biz_name` - (Optional, Deprecated) Attribute perm has been deprecated and suggest removing it from your template.
-* `cert_infos` - (Optional) Certificate Information. See the following `Block cert_infos`.
-* `check_url` - (Optional) The health check url.
-* `domain_name` - (Required, ForceNew) The name of domain.
-* `force_set` - (Optional) Whether to set certificate forcibly.
-* `resource_group_id` - (Optional, Computed) The resource group id.
-* `sources` - (Required) the Origin Server Information. See the following `Block sources`.
-* `status` - (Optional, Computed) The status of the resource. Valid values: `offline`, `online`.
+* `biz_name` - (Optional, Deprecated, String) Attribute perm has been deprecated and suggest removing it from your template. Valid values: `download`, `image`, `scdn`, `video`.
+* `cert_infos` - (Optional) Certificate Information. See [`cert_infos`](#cert_infos) below for details.
+* `check_url` - (Optional, String) The health check url.
+* `domain_name` - (Required, ForceNew, String) The name of domain.
+* `force_set` - (Optional, String) Whether to set certificate forcibly.
+* `resource_group_id` - (Optional, Computed, String) The resource group id.
+* `sources` - (Required) The Origin Server Information. See [`sources`](#sources) below for details.
+* `status` - (Optional, Computed, String) The status of the resource. Valid values: `offline`, `online`.
 
-#### Block sources
+---
 
-The sources supports the following: 
+### `sources`
 
-* `content` - (Required) The Back-to-Source Address.
-* `enabled` - (Optional) The source status. Valid values: online, offline.
-* `port` - (Required) Port.
-* `priority` - (Required) Priority.
-* `type` - (Required) The Origin Server Type. Valid Values: 
-  * ipaddr: IP Source Station 
-  * domain: the Domain Name 
-  * oss: OSS Bucket as a Source Station.
-  
-#### Block function_args
+The `sources` block supports the following:
 
-The function_args supports the following: 
+* `content` - (Required, String) The Back-to-Source Address.
+* `enabled` - (Optional, Computed, String) The source status. Valid values: `online`, `offline`.
+* `port` - (Required, Int) Port.
+* `priority` - (Required, String) Priority.
+* `type` - (Required, String) The Origin Server Type. Valid values:
+  * `ipaddr`: IP Source Station.
+  * `domain`: the Domain Name.
+  * `oss`: OSS Bucket as a Source Station.
 
-* `arg_name` - (Optional) The Configuration Name.
-* `arg_value` - (Optional) and Leave the Configuration Values.
+---
 
-#### Block cert_infos
+### `cert_infos`
 
-The cert_infos supports the following: 
+The `cert_infos` block supports the following:
 
-* `cert_name` - (Optional) If You Enable HTTPS Here Certificate Name.
-* `cert_type` - (Optional) Certificate Type. Value Range: 
-  * upload: Certificate
-  * cas: Certificate Authority Certificate. 
-  * free: Free Certificate.
-* `ssl_pri` - (Optional) Private Key. Do Not Enable Certificate without Entering a User Name and Configure Certificates Enter Private Key.
-* `ssl_protocol` - (Optional) Whether to Enable SSL Certificate. Valid Values: on, off. Valid values: `on`, `off`.
-* `ssl_pub` - (Optional) If You Enable HTTPS Here Key.
+* `cert_name` - (Optional, String) The certificate name when HTTPS is enabled.
+* `cert_type` - (Optional, String) Certificate Type. Valid values:
+  * `upload`: Certificate.
+  * `cas`: Certificate Authority Certificate.
+  * `free`: Free Certificate.
+* `ssl_pri` - (Optional, Sensitive, String) Private Key. Required when uploading a certificate.
+* `ssl_protocol` - (Optional, String) Whether to enable SSL certificate. Valid values: `on`, `off`.
+* `ssl_pub` - (Optional, String) The public key when HTTPS is enabled.
 
 ## Attributes Reference
 
@@ -85,9 +88,9 @@ The following attributes are exported:
 
 * `id` - The resource ID in terraform of Domain. Its value is same as `domain_name`.
 
-### Timeouts
+## Timeouts
 
-The `timeouts` block allows you to specify [timeouts](https://www.terraform.io/docs/configuration-0-11/resources.html#timeouts) for certain actions:
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
 
 * `create` - (Defaults to 11 mins) Used when create the Domain.
 * `delete` - (Defaults to 1 mins) Used when delete the Domain.

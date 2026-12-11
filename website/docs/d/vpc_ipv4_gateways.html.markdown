@@ -7,11 +7,11 @@ description: |-
   Provides a list of Vpc Ipv4 Gateways to the user.
 ---
 
-# alicloud\_vpc\_ipv4\_gateways
+# alicloud_vpc_ipv4_gateways
 
 This data source provides the Vpc Ipv4 Gateways of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.181.0+.
+-> **NOTE:** Available since v1.181.0+.
 
 ## Example Usage
 
@@ -35,25 +35,32 @@ output "vpc_ipv4_gateway_id_2" {
 
 The following arguments are supported:
 
-* `ids` - (Optional, ForceNew, Computed)  A list of Ipv4 Gateway IDs.
-* `ipv4_gateway_name` - (Optional, ForceNew) The name of the IPv4 gateway.
-* `name_regex` - (Optional, ForceNew) A regex string to filter results by Ipv4 Gateway name.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
-* `status` - (Optional, ForceNew) The status of the resource. Valid values: `Creating`, `Created`, `Deleting`, `Pending`, `Deleted`.
-* `vpc_id` - (Optional, ForceNew) The ID of the VPC associated with the IPv4 Gateway.
+* `ids` - (Optional, Computed, List)  A list of Ipv4 Gateway IDs.
+* `ipv4_gateway_name` - (Optional, String) The name of the IPv4 gateway.
+* `name_regex` - (Optional, String) A regex string to filter results by Ipv4 Gateway name.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
+* `status` - (Optional, String) The status of the resource. Valid values: `Creating`, `Created`, `Deleting`, `Pending`, `Deleted`.
+* `vpc_id` - (Optional, String) The ID of the VPC associated with the IPv4 Gateway.
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `names` - A list of Ipv4 Gateway names.
-* `gateways` - A list of Vpc Ipv4 Gateways. Each element contains the following attributes:
-	* `create_time` - The creation time of the resource.
-	* `enabled` - Indicates whether the IPv4 gateway is activated.
-	* `id` - The ID of the Ipv4 Gateway.
-	* `ipv4_gateway_description` - The description of the IPv4 gateway.
-	* `ipv4_gateway_id` - The resource attribute field that represents the resource level 1 ID.
-	* `ipv4_gateway_name` - The name of the IPv4 gateway.
-	* `ipv4_gateway_route_table_id` - ID of the route table associated with IPv4 Gateway.
-	* `status` - The status of the resource.
-	* `vpc_id` - The ID of the VPC associated with the IPv4 Gateway.
+* `names` - (List) A list of Ipv4 Gateway names.
+* `gateways` - A list of Vpc Ipv4 Gateways.
+
+---
+
+### `gateways`
+
+The gateways supports the following attributes:
+
+* `create_time` - (String) The creation time of the resource.
+* `enabled` - (Bool) Indicates whether the IPv4 gateway is activated.
+* `id` - (String) The ID of the Ipv4 Gateway.
+* `ipv4_gateway_description` - (String) The description of the IPv4 gateway.
+* `ipv4_gateway_id` - (String) The resource attribute field that represents the resource level 1 ID.
+* `ipv4_gateway_name` - (String) The name of the IPv4 gateway.
+* `ipv4_gateway_route_table_id` - (String) ID of the route table associated with IPv4 Gateway.
+* `status` - (String) The status of the resource.
+* `vpc_id` - (String) The ID of the VPC associated with the IPv4 Gateway.

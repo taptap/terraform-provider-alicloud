@@ -7,11 +7,11 @@ description: |-
   Provides a list of Apsara File Storage for HDFS Access Groups to the user.
 ---
 
-# alicloud\_dfs\_access\_groups
+# alicloud_dfs_access_groups
 
 This data source provides the Apsara File Storage for HDFS Access Groups of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.133.0+.
+-> **NOTE:** Available since v1.133.0.
 
 ## Example Usage
 
@@ -38,21 +38,32 @@ output "dfs_access_group_id_2" {
 
 The following arguments are supported:
 
-* `ids` - (Optional, ForceNew, Computed)  A list of Access Group IDs.
-* `name_regex` - (Optional, ForceNew) A regex string to filter results by Access Group name.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
+* `ids` - (Optional, Computed, List)  A list of Access Group IDs.
+* `limit` - (Optional, Int) The number of Access Groups to return.
+* `name_regex` - (Optional, String) A regex string to filter results by Access Group name.
+* `order_by` - (Optional, String) The field that sorts the Access Groups. Valid values: `CreateTime`, `AccessGroupName`.
+* `order_type` - (Optional, String) The sort order. Valid values: `ASC`, `DESC`.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
+* `start_offset` - (Optional, Int) The start offset of the Access Groups list.
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `names` - A list of Access Group names.
-* `groups` - A list of Dfs Access Groups. Each element contains the following attributes:
-	* `access_group_id` - The length of `description` does not exceed 100 bytes.
-	* `access_group_name` - The Name of Access Group. The length Of `access_group_name` does not exceed 100 bytes.
-	* `create_time` - The CreateTime of Access Group.
-	* `description` - The Description of Access Group. The length Of `description` does not exceed 100 bytes.
-	* `id` - The ID of the Access Group.
-	* `mount_point_count` - The Number of attached mountpoint.
-	* `network_type` - The NetworkType of Access Group. Valid values: `VPC`.
-	* `rule_count` - The Number of access rule.
+* `names` - (List) A list of Access Group names.
+* `groups` - A list of Dfs Access Groups.
+
+---
+
+### `groups`
+
+The groups supports the following attributes:
+
+* `access_group_id` - (String) The length of `description` does not exceed 100 bytes.
+* `access_group_name` - (String) The Name of Access Group. The length Of `access_group_name` does not exceed 100 bytes.
+* `create_time` - (String) The CreateTime of Access Group.
+* `description` - (String) The Description of Access Group. The length Of `description` does not exceed 100 bytes.
+* `id` - (String) The ID of the Access Group.
+* `mount_point_count` - (Int) The Number of attached mountpoint.
+* `network_type` - (String) The NetworkType of Access Group. Valid values: `VPC`.
+* `rule_count` - (Int) The Number of access rule.

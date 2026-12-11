@@ -7,11 +7,11 @@ description: |-
   Provides a list of Cms Sls Groups to the user.
 ---
 
-# alicloud\_cms\_sls\_groups
+# alicloud_cms_sls_groups
 
 This data source provides the Cms Sls Groups of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.171.0+.
+-> **NOTE:** Available since v1.171.0.
 
 ## Example Usage
 
@@ -37,23 +37,37 @@ output "cms_sls_group_id_2" {
 
 The following arguments are supported:
 
-* `ids` - (Optional, ForceNew, Computed)  A list of Sls Group IDs. Its element value is same as Sls Group Name.
-* `keyword` - (Optional, ForceNew)  The keywords of the `sls_group_name` or `sls_group_description` of the Sls Group.
-* `name_regex` - (Optional, ForceNew) A regex string to filter results by Sls Group name.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
+* `ids` - (Optional, Computed, List)  A list of Sls Group IDs. Its element value is same as Sls Group Name.
+* `keyword` - (Optional, String)  The keywords of the `sls_group_name` or `sls_group_description` of the Sls Group.
+* `name_regex` - (Optional, String) A regex string to filter results by Sls Group name.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `names` - A list of Sls Group names.
-* `groups` - A list of Cms Sls Groups. Each element contains the following attributes:
-	* `create_time` - The creation time of the resource.
-	* `id` - The ID of the Sls Group. Its value is same as Queue Name.
-	* `sls_group_config` - The Config of the Sls Group.
-		* `sls_logstore` - The name of the Log Store.
-		* `sls_project` - The name of the Project.
-		* `sls_region` - The Sls Region.
-		* `sls_user_id` - The ID of the Sls User.
-	* `sls_group_description` - The Description of the Sls Group.
-	* `sls_group_name` - The name of the resource.
+* `names` - (List) A list of Sls Group names.
+* `groups` - A list of Cms Sls Groups.
+
+---
+
+### `groups`
+
+The groups supports the following attributes:
+
+* `create_time` - (String) The creation time of the resource.
+* `id` - (String) The ID of the Sls Group. Its value is same as Queue Name.
+* `sls_group_config` - The Config of the Sls Group.
+* `sls_group_description` - (String) The Description of the Sls Group.
+* `sls_group_name` - (String) The name of the resource.
+
+---
+
+### `groups-sls_group_config`
+
+The sls_group_config supports the following attributes:
+
+* `sls_logstore` - (String) The name of the Log Store.
+* `sls_project` - (String) The name of the Project.
+* `sls_region` - (String) The Sls Region.
+* `sls_user_id` - (String) The ID of the Sls User.

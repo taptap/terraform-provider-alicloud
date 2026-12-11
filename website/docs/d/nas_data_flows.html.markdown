@@ -1,5 +1,5 @@
 ---
-subcategory: "Network Attached Storage (NAS)"
+subcategory: "File Storage (NAS)"
 layout: "alicloud"
 page_title: "Alicloud: alicloud_nas_data_flows"
 sidebar_current: "docs-alicloud-datasource-nas-data-flows"
@@ -7,11 +7,11 @@ description: |-
   Provides a list of Nas Data Flows to the user.
 ---
 
-# alicloud\_nas\_data\_flows
+# alicloud_nas_data_flows
 
 This data source provides the Nas Data Flows of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.153.0+.
+-> **NOTE:** Available since v1.153.0+.
 
 ## Example Usage
 
@@ -40,26 +40,33 @@ output "nas_data_flow_id_2" {
 
 The following arguments are supported:
 
-* `file_system_id` - (Required, ForceNew) The ID of the file system.
-* `ids` - (Optional, ForceNew, Computed)  A list of Data Flow IDs.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
-* `status` - (Optional, ForceNew) The status of the Data flow. Including: `Starting`, `Running`, `Updating`, `Deleting`, `Stopping`, `Stopped`, `Misconfigured`.
+* `file_system_id` - (Required, String) The ID of the file system.
+* `ids` - (Optional, Computed, List)  A list of Data Flow IDs.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
+* `status` - (Optional, String) The status of the Data flow. Including: `Starting`, `Running`, `Updating`, `Deleting`, `Stopping`, `Stopped`, `Misconfigured`. Valid values: `Starting`, `Running`, `Stopped`, `Updating`, `Deleting`, `Stopping`, `Misconfigured`.
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `flows` - A list of Nas Data Flows. Each element contains the following attributes:
- * `create_time` - The time when Fileset was created. Executing the ISO8601 standard means that the return format is: 'yyyy-MM-ddTHH:mm:ssZ'.
- * `data_flow_id` - The ID of the Data Flow.
- * `description` - The Description of data flow.
- * `error_message` - Error message.
- * `file_system_id` - The ID of the file system.
- * `file_system_path` - The path of Fileset in the CPFS file system.
- * `fset_description` - Description of automatic update.
- * `fset_id` - The ID of the Fileset.
- * `id` - The resource ID of the data flow. The value formats as `<file_system_id>:<data_flow_id>`.
- * `source_security_type` - The security protection type of the source storage.
- * `source_storage` - The access path of the source store. Format: `<storage type>://<path>`.
- * `status` - The status of the Data flow.
- * `throughput` - The maximum transmission bandwidth of data flow, unit: `MB/s`.
+* `flows` - A list of Nas Data Flows.
+
+---
+
+### `flows`
+
+The flows supports the following attributes:
+
+* `create_time` - (String) The time when Fileset was created. Executing the ISO8601 standard means that the return format is: 'yyyy-MM-ddTHH:mm:ssZ'.
+* `data_flow_id` - (String) The ID of the Data Flow.
+* `description` - (String) The Description of data flow.
+* `error_message` - (String) Error message.
+* `file_system_id` - (String) The ID of the file system.
+* `file_system_path` - (String) The path of Fileset in the CPFS file system.
+* `fset_description` - (String) Description of automatic update.
+* `fset_id` - (String) The ID of the Fileset.
+* `id` - (String) The resource ID of the data flow. The value formats as `<file_system_id>:<data_flow_id>`.
+* `source_security_type` - (String) The security protection type of the source storage.
+* `source_storage` - (String) The access path of the source store. Format: `<storage type>://<path>`.
+* `status` - (String) The status of the Data flow.
+* `throughput` - (Int) The maximum transmission bandwidth of data flow, unit: `MB/s`.

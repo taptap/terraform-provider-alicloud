@@ -7,70 +7,113 @@ description: |-
   Provides a Alicloud Data Security Center Rule resource.
 ---
 
-# alicloud\_sddp\_rule
+# alicloud_sddp_rule
 
 Provides a Data Security Center Rule resource.
 
-For information about Data Security Center Rule and how to use it, see [What is Rule](https://help.aliyun.com/product/88674.html).
+For information about Data Security Center Rule and how to use it, see [What is Rule](https://www.alibabacloud.com/help/en/data-security-center/latest/api-sddp-2019-01-03-createrule).
 
--> **NOTE:** Available in v1.132.0+.
+-> **NOTE:** Available since v1.132.0.
 
 ## Example Usage
 
 Basic Usage
 
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_sddp_rule&exampleId=3ff14e92-ed84-7505-2c85-ab6ba64d03964c1879c9&activeTab=example&spm=docs.r.sddp_rule.0.3ff14e92ed&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
+
 ```terraform
-resource "alicloud_sddp_rule" "default" {
-  category      = "0"
-  content       = "content"
-  rule_name     = "rule_name"
-  risk_level_id = "4"
-  product_code  = "ODPS"
+variable "name" {
+  default = "tf-example-name"
 }
 
+resource "alicloud_sddp_rule" "default" {
+  rule_name     = var.name
+  category      = "2"
+  content       = <<EOF
+  [
+    {
+      "rule": [
+        {
+          "operator": "contains",
+          "target": "content",
+          "value": "tf-testACCContent"
+        }
+      ],
+      "ruleRelation": "AND"
+    }
+  ]
+  EOF
+  risk_level_id = "4"
+  product_code  = "OSS"
+}
 ```
+
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_sddp_rule&spm=docs.r.sddp_rule.example&intl_lang=EN_US)
 
 ## Argument Reference
 
 The following arguments are supported:
 
-* `category` - (Required, ForceNew) Sensitive Data Identification Rules for the Type of. Valid values:
-  * `0`: Keyword.
-  * `2`: Regular expression.
-* `content` - (Required, ForceNew) Sensitive Data Identification Rules the Content.
-* `content_category` - (Optional) The Content Classification.
-* `custom_type` - (Optional, ForceNew) Sensitive Data Identification Rules of Type. Valid values: 
-  * `0`: the Built-in.
-  * `1`: The User-Defined.
-* `description` - (Optional) Sensitive Data Identification a Description of the Rule Information.
-* `lang` - (Optional) The Request and Receive the Language of the Message Type. Valid values:
-  * `zh`: Chinese.
-  * `en`: English.
-* `product_code` - (Optional) Product Code. Valid values: `OSS`,`RDS`,`ODPS`(MaxCompute).
-* `product_id` - (Optional) Product ID. Valid values: 
-  * `1`:MaxCompute
-  * `2`:OSS
-  * `5`:RDS.
-* `risk_level_id` - (Optional) Sensitive Data Identification Rules of Risk Level ID. Valid values: 
-  * `2`:S1, Weak Risk Level. 
-  * `3`:S2, Medium Risk Level. 
-  * `4`:S3 High Risk Level. 
-  * `5`:S4, the Highest Risk Level.
-* `rule_name` - (Required, ForceNew) Sensitive Data Identification Name of the Rule.
-* `rule_type` - (Optional) Rule Type.
-* `stat_express` - (Optional) Triggered the Alarm Conditions.
-* `status` - (Optional, Computed) Sensitive Data Identification Rules Detection State of.
-* `target` - (Optional) The Target of rule.
-* `warn_level` - (Optional) The Level of Risk. Valid values: 
-  * `1`: Weak warn Level. 
-  * `2`: Medium Risk Level. 
-  * `3`: High Risk Level.
+* `rule_name` - (Required, String) The name of the sensitive data detection rule.
+
+  -> **NOTE:** From version 1.222.0, `rule_name` can be modified.
+* `category` - (Required, Int) The content type of the sensitive data detection rule. Valid values:
+  - `0`: Keyword.
+  - `2`: Regular expression.
+
+  -> **NOTE:** From version 1.222.0, `category` can be modified.
+* `content` - (Required, String) The content of the sensitive data detection rule.
+
+  -> **NOTE:** From version 1.222.0, `content` can be modified.
+* `content_category` - (Optional, ForceNew, Computed, String) The type of the content in the sensitive data detection rule.
+
+  -> **NOTE:** From version 1.222.0, `content_category` cannot be modified.
+* `risk_level_id` - (Optional, String) The sensitivity level of the sensitive data that hits the sensitive data detection rule. Valid values:
+  - `2`: S1, which indicates the low sensitivity level.
+  - `3`: S2, which indicates the medium sensitivity level.
+  - `4`: S3, which indicates the high sensitivity level.
+  - `5`: S4, which indicates the highest sensitivity level.
+* `rule_type` - (Optional, Int) The type of the sensitive data detection rule. Valid values:
+  - `1`: Sensitive data detection rule.
+  - `2`: Audit rule.
+  - `3`: Anomalous event detection rule.
+* `product_code` - (Optional, String) The name of the service to which data in the column of the table belongs. Valid values: `OSS`, `RDS`, `ODPS`(MaxCompute).
+* `product_id` - (Optional, String) The ID of the service to which the data asset belongs. Valid values:
+  - `1`:MaxCompute.
+  - `2`:OSS.
+  - `5`:RDS.
+* `warn_level` - (Optional, Int) The risk level of the alert that is triggered. Valid values:
+  - `1`: Low warn Level.
+  - `2`: Medium Risk Level.
+  - `3`: High Risk Level.
+* `stat_express` - (Optional, ForceNew, String) The statistical expression.
+
+  -> **NOTE:** From version 1.222.0, `stat_express` cannot be modified.
+* `target` - (Optional, ForceNew, String) The code of the service to which the sensitive data detection rule is applied.
+
+  -> **NOTE:** From version 1.222.0, `target` cannot be modified.
+* `status` - (Optional, Computed, Int) Sensitive Specifies whether to enable the sensitive data detection rule. Valid values:
+  - `0`: Disable.
+  - `1`: Enable.
+* `description` - (Optional, ForceNew, String) The description of the rule.
+
+  -> **NOTE:** From version 1.222.0, `description` cannot be modified.
+* `lang` - (Optional, String) The language of the content within the request and response. Default value: `zh`. Valid values:
+  - `zh`: Chinese.
+  - `en`: English.
 
 ## Attributes Reference
 
 The following attributes are exported:
 
 * `id` - The resource ID in terraform of Rule.
+* `custom_type` - (Int) The type of the sensitive data detection rule.
+
+  -> **NOTE:** From version 1.222.0, `custom_type` cannot be specified when create Rule.
 
 ## Import
 

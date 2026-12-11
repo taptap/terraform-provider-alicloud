@@ -7,11 +7,11 @@ description: |-
   Provides a list of Hybrid Backup Recovery (HBR) Restore Jobs to the user.
 ---
 
-# alicloud\_hbr\_restore\_jobs
+# alicloud_hbr_restore_jobs
 
 This data source provides the Hbr Restore Jobs of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.133.0+.
+-> **NOTE:** Available since v1.133.0.
 
 ## Example Usage
 
@@ -33,47 +33,58 @@ data "alicloud_hbr_restore_jobs" "default" {
 
 The following arguments are supported:
 
-* `restore_type` - (Required, ForceNew) The Recovery Destination Types. Valid values: `ECS_FILE`, `NAS`, `OSS`,`OTS_TABLE`, `UDM_ECS_ROLLBACK`.
-* `restore_id` - (Optional, ForceNew) The list of restore job IDs.
-* `vault_id` - (Optional, ForceNew) The list of backup vault IDs.
-* `source_type` - (Optional, ForceNew) The list of data source types. Valid values: `ECS_FILE`, `NAS`, `OSS`, `OTS_TABLE`,`UDM_ECS_ROLLBACK`.
-* `status` - (Optional, ForceNew) The status of restore job. Valid values: `CANCELED`, `CANCELING`, `COMPLETE`, `CREATED`, `EXPIRED`, `FAILED`, `PARTIAL_COMPLETE`, `QUEUED`, `RUNNING`.
-* `target_bucket` - (Optional, ForceNew) The name of target OSS bucket.
-* `target_file_system_id` - (Optional, ForceNew) Valid while source_type equals `NAS`. The list of destination File System IDs.
-* `target_instance_id` - (Optional, ForceNew) The ID of target ECS instance.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
+* `restore_type` - (Required, String) The Recovery Destination Types. Valid values: `ECS_FILE`, `NAS`, `OSS`,`OTS_TABLE`, `UDM_ECS_ROLLBACK`.
+* `restore_id` - (Optional, List) The list of restore job IDs.
+* `vault_id` - (Optional, List) The list of backup vault IDs.
+* `source_type` - (Optional, List) The list of data source types. Valid values: `ECS_FILE`, `NAS`, `OSS`, `OTS_TABLE`,`UDM_ECS_ROLLBACK`.
+* `status` - (Optional, String) The status of restore job. Valid values: `CANCELED`, `CANCELING`, `COMPLETE`, `CREATED`, `EXPIRED`, `FAILED`, `PARTIAL_COMPLETE`, `QUEUED`, `RUNNING`.
+* `target_bucket` - (Optional, List) The name of target OSS bucket.
+* `target_file_system_id` - (Optional, List) Valid while `source_type` equals `NAS`. The list of destination File System IDs.
+* `target_instance_id` - (Optional, List) The ID of target ECS instance.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
 
-
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `ids` - A list of restore job IDs.
-* `jobs` - A list of Hbr restore jobs. Each element contains the following attributes:
-	* `id` - The ID of the restore job.
-	* `vault_id` - The ID of backup vault.
-	* `restore_job_id` - The ID of restore job.
-	* `snapshot_id` - The ID of Snapshot.
-	* `snapshot_hash` - The hashcode of Snapshot.
-	* `restore_type` - The type of recovery destination. Valid Values: `ECS_FILE`, `OSS`, `NAS`.
-	* `create_time` - The creation time of restore job.
-	* `start_time` - The start time of restore job. Unix Time in Seconds.
-	* `updated_time` - The update Time of restore job. Unix Time in Seconds.
-	* `complete_time` - The completion time of restore Job.
-	* `target_bucket` - The name of target ofo OSS bucket.
-	* `target_create_time` - The creation time of destination file system.
-	* `target_file_system_id` - The ID of destination file system.
-	* `target_instance_id` - The ID of target ECS instance.
-	* `target_path` - The target file path of ECS instance.
-	* `target_prefix` - The file prefix of target OSS object.
-	* `status` - The status of restore job.
-	* `actual_bytes` - The actual size of Snapshot.
-	* `actual_items` - The actual number of files.
-	* `bytes_done` - The size of restore job recovered.
-	* `bytes_total` - The total size of restore job recovered.
-	* `error_message` - The error message of recovery task execution.
-	* `expire_time` - The expiration time of restore job. Unix Time in seconds.
-	* `items_done` - The number of items restore job recovered.
-	* `items_total` - The total number of items restore job recovered.
-	* `options` - Recovery Options.
-	* `progress` - The recovery progress.
+* `ids` - (List) A list of restore job IDs.
+* `jobs` - A list of Hbr restore jobs.
+
+---
+
+### `jobs`
+
+The jobs supports the following attributes:
+
+* `id` - (String) The ID of the restore job.
+* `vault_id` - (String) The ID of backup vault.
+* `restore_job_id` - (String) The ID of restore job.
+* `snapshot_id` - (String) The ID of Snapshot.
+* `snapshot_hash` - (String) The hashcode of Snapshot.
+* `restore_type` - (String) The type of recovery destination. Valid Values: `ECS_FILE`, `OSS`, `NAS`.
+* `source_type` - (String) The type of data source. Valid values: `ECS_FILE`, `NAS`, `OSS`, `OTS_TABLE`, `UDM_ECS_ROLLBACK`.
+* `create_time` - (String) The creation time of restore job.
+* `start_time` - (String) The start time of restore job. Unix Time in Seconds.
+* `updated_time` - (String) The update Time of restore job. Unix Time in Seconds.
+* `complete_time` - (String) The completion time of restore Job.
+* `target_bucket` - (String) The name of target ofo OSS bucket.
+* `target_client_id` - (String) The target client ID.
+* `target_create_time` - (String) The creation time of destination file system.
+* `target_data_source_id` - (String) The target data source ID.
+* `target_file_system_id` - (String) The ID of destination file system.
+* `target_instance_id` - (String) The ID of target ECS instance.
+* `target_path` - (String) The target file path of ECS instance.
+* `target_prefix` - (String) The file prefix of target OSS object.
+* `status` - (String) The status of restore job.
+* `actual_bytes` - (String) The actual size of Snapshot.
+* `actual_items` - (String) The actual number of files.
+* `bytes_done` - (String) The size of restore job recovered.
+* `bytes_total` - (String) The total size of restore job recovered.
+* `error_file` - (String) The error file of the recovery task.
+* `error_message` - (String) The error message of recovery task execution.
+* `expire_time` - (String) The expiration time of restore job. Unix Time in seconds.
+* `items_done` - (String) The number of items restore job recovered.
+* `items_total` - (String) The total number of items restore job recovered.
+* `options` - (String) Recovery Options.
+* `parent_id` - (String) The parent ID of the restore job.
+* `progress` - (Int) The recovery progress.

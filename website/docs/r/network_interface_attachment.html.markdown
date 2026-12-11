@@ -7,9 +7,9 @@ description: |-
   Provides an Alicloud ECS Elastic Network Interface Attachment as a resource to attach ENI to or detach ENI from ECS Instances.
 ---
 
-# alicloud\_network\_interface\_attachment
+# alicloud_network_interface_attachment
 
--> **DEPRECATED:** This resource has been renamed to [alicloud_ecs_network_interface_attachment](https://www.terraform.io/docs/providers/alicloud/r/ecs_network_interface_attachment) from version 1.123.1.
+-> **DEPRECATED:** This resource has been renamed to [alicloud_ecs_network_interface_attachment](https://registry.terraform.io/providers/aliyun/alicloud/latest/docs/resources/ecs_network_interface_attachment) from version 1.123.1.
 
 Provides an Alicloud ECS Elastic Network Interface Attachment as a resource to attach ENI to or detach ENI from ECS Instances.
 
@@ -87,18 +87,30 @@ resource "alicloud_network_interface_attachment" "attachment" {
 }
 ```
 
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_network_interface_attachment&spm=docs.r.network_interface_attachment.example&intl_lang=EN_US)
+
 ## Argument Reference
 
 The following argument are supported:
 
-* `instance_id` - (Required, ForceNew) The instance ID to attach.
-* `network_interface_id` - (Required, ForceNew) The ENI ID to attach.
+* `instance_id` - (Required, ForceNew, String) The instance ID to attach.
+* `network_interface_id` - (Required, ForceNew, String) The ENI ID to attach.
+* `trunk_network_instance_id` - (Optional, ForceNew, String) The ID of the trunk network instance.
+* `network_card_index` - (Optional, ForceNew, Int) The index of the network card.
+* `wait_for_network_configuration_ready` - (Optional, Bool) Whether to wait for the network configuration to be ready.
 
 ## Attributes Reference
 
 In addition to all arguments above, the following attributes are exported:
 
 * `id` - The ID of the resource, formatted as `<network_interface_id>:<instance_id>`.
+
+## Timeouts
+
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/syntax#operation-timeouts) for certain actions:
+
+* `create` - (Defaults to 2 mins) Used when create the resource.
+* `delete` - (Defaults to 1 mins) Used when delete the resource.
 
 ## Import
 

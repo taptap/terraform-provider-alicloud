@@ -7,11 +7,11 @@ description: |-
   Provides a list of Event Bridge Rules to the user.
 ---
 
-# alicloud\_event\_bridge\_rules
+# alicloud_event_bridge_rules
 
 This data source provides the Event Bridge Rules of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.129.0+.
+-> **NOTE:** Available since v1.129.0.
 
 ## Example Usage
 
@@ -33,26 +33,40 @@ output "first_event_bridge_rule_id" {
 
 The following arguments are supported:
 
-* `event_bus_name` - (Required, ForceNew) The name of event bus.
-* `ids` - (Optional, ForceNew, Computed)  A list of Rule IDs.
-* `name_regex` - (Optional, ForceNew) A regex string to filter results by Rule name.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
-* `rule_name_prefix` - (Optional, ForceNew) The rule name prefix.
-* `status` - (Optional, ForceNew) Rule status, either Enable or Disable. Valid values: `DISABLE`, `ENABLE`.
+* `event_bus_name` - (Required, String) The name of event bus.
+* `ids` - (Optional, Computed, List)  A list of Rule IDs.
+* `name_regex` - (Optional, String) A regex string to filter results by Rule name.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
+* `rule_name_prefix` - (Optional, String) The rule name prefix.
+* `status` - (Optional, String) Rule status, either Enable or Disable. Valid values: `DISABLE`, `ENABLE`.
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `names` - A list of Rule names.
-* `rules` - A list of Event Bridge Rules. Each element contains the following attributes:
-	* `description` - The description of rule.
-	* `event_bus_name` - The name of event bus.
-	* `filter_pattern` - The pattern to match interested events.
-	* `id` - The ID of the Rule.
-	* `rule_name` - The name of rule.
-	* `status` - Rule status, either Enable or Disable.
-	* `targets` - The target for rule.
-		* `endpoint` - The endpoint.
-		* `target_id` - The id of target.
-		* `type` - The type of target.
+* `names` - (List) A list of Rule names.
+* `rules` - A list of Event Bridge Rules.
+
+---
+
+### `rules`
+
+The rules supports the following attributes:
+
+* `description` - (String) The description of rule.
+* `event_bus_name` - (String) The name of event bus.
+* `filter_pattern` - (String) The pattern to match interested events.
+* `id` - (String) The ID of the Rule.
+* `rule_name` - (String) The name of rule.
+* `status` - (String) Rule status, either Enable or Disable.
+* `targets` - The target for rule.
+
+---
+
+### `rules-targets`
+
+The targets supports the following attributes:
+
+* `endpoint` - (String) The endpoint.
+* `target_id` - (String) The id of target.
+* `type` - (String) The type of target.

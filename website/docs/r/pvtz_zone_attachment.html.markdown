@@ -7,9 +7,11 @@ description: |-
   Provides vpcs bound to Alicloud Private Zone resource.
 ---
 
-# alicloud\_pvtz\_zone\_attachment
+# alicloud_pvtz_zone_attachment
 
 Provides vpcs bound to Alicloud Private Zone resource.
+
+-> **NOTE:** Available since v1.13.0.
 
 -> **NOTE:** Terraform will auto bind vpc to a Private Zone while it uses `alicloud_pvtz_zone_attachment` to build a Private Zone and VPC binding resource.
 
@@ -17,17 +19,23 @@ Provides vpcs bound to Alicloud Private Zone resource.
 
 Using `vpc_ids` to attach being in same region several vpc instances to a private zone
 
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_pvtz_zone_attachment&exampleId=02f04c34-15d7-20e1-1003-a4e6d3e74d3fc6ac4d63&activeTab=example&spm=docs.r.pvtz_zone_attachment.0.02f04c3415&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
+
 ```terraform
 resource "alicloud_pvtz_zone" "zone" {
-  name = "foo.test.com"
+  zone_name = "foo.example.com"
 }
 
 resource "alicloud_vpc" "first" {
-  name       = "the-first-vpc"
+  vpc_name   = "the-first-vpc"
   cidr_block = "172.16.0.0/12"
 }
 resource "alicloud_vpc" "second" {
-  name       = "the-second-vpc"
+  vpc_name   = "the-second-vpc"
   cidr_block = "172.16.0.0/16"
 }
 
@@ -39,17 +47,23 @@ resource "alicloud_pvtz_zone_attachment" "zone-attachment" {
 
 Using `vpcs` to attach being in same region several vpc instances to a private zone
 
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_pvtz_zone_attachment&exampleId=3bd0e378-5295-5e66-2129-51bd7780f5511d3f6ebd&activeTab=example&spm=docs.r.pvtz_zone_attachment.1.3bd0e37852&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
+
 ```terraform
 resource "alicloud_pvtz_zone" "zone" {
-  name = "foo.test.com"
+  zone_name = "foo.example.com"
 }
 
 resource "alicloud_vpc" "first" {
-  name       = "the-first-vpc"
+  vpc_name   = "the-first-vpc"
   cidr_block = "172.16.0.0/12"
 }
 resource "alicloud_vpc" "second" {
-  name       = "the-second-vpc"
+  vpc_name   = "the-second-vpc"
   cidr_block = "172.16.0.0/16"
 }
 
@@ -66,18 +80,23 @@ resource "alicloud_pvtz_zone_attachment" "zone-attachment" {
 
 Using `vpcs` to attach being in different regions several vpc instances to a private zone
 
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_pvtz_zone_attachment&exampleId=fa7a7da7-a003-aa6f-1e19-5fd998e8b3727ed6e2ef&activeTab=example&spm=docs.r.pvtz_zone_attachment.2.fa7a7da7a0&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
 
 ```terraform
 resource "alicloud_pvtz_zone" "zone" {
-  name = "foo.test.com"
+  zone_name = "foo.example.com"
 }
 
 resource "alicloud_vpc" "first" {
-  name       = "the-first-vpc"
+  vpc_name   = "the-first-vpc"
   cidr_block = "172.16.0.0/12"
 }
 resource "alicloud_vpc" "second" {
-  name       = "the-second-vpc"
+  vpc_name   = "the-second-vpc"
   cidr_block = "172.16.0.0/16"
 }
 
@@ -88,7 +107,7 @@ provider "alicloud" {
 
 resource "alicloud_vpc" "third" {
   provider   = alicloud.eu
-  name       = "the-third-vpc"
+  vpc_name   = "the-third-vpc"
   cidr_block = "172.16.0.0/16"
 }
 
@@ -107,30 +126,36 @@ resource "alicloud_pvtz_zone_attachment" "zone-attachment" {
 }
 ```
 
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_pvtz_zone_attachment&spm=docs.r.pvtz_zone_attachment.example&intl_lang=EN_US)
+
 ## Argument Reference
 
 The following arguments are supported:
 
-* `zone_id` - (Required, ForceNew) The name of the Private Zone Record.
-* `vpc_ids` - (Optional, Conflict with `vpcs`) The id List of the VPC with the same region, for example:["vpc-1","vpc-2"]. 
-* `vpcs` - (Optional, Conflict with `vpc_ids`, Available in 1.62.1+) The List of the VPC:
-    * `vpc_id` - (Required) The Id of the vpc.
-    * `region_id` - (Option) The region of the vpc. If not set, the current region will instead of.
-    
-    Recommend to use `vpcs`.
+* `zone_id` - (Required, ForceNew, String) The name of the Private Zone Record.
+* `vpc_ids` - (Optional, Computed, Conflict with `vpcs`, Set) The id List of the VPC with the same region, for example:["vpc-1","vpc-2"].
+* `vpcs` - (Optional, Computed, Conflict with `vpc_ids`, Available since v1.62.1) See [`vpcs`](#vpcs) below.Recommend to use `vpcs`.
+* `lang` - (Optional, ForceNew, String, Available since v1.62.1) The language of code.
+* `user_client_ip` - (Optional, ForceNew, String, Available since v1.62.1) The user custom IP address.
 
-* `lang` - (Optional, ForceNew,Available in 1.62.1+) The language of code.
-* `user_client_ip` - (Optional, ForceNew Available in 1.62.1+) The user custom IP address.
+---
 
-### Timeouts
+### `vpcs`
 
--> **NOTE:** Available in 1.110.0+.
+The vpcs support the following:
 
-The `timeouts` block allows you to specify [timeouts](https://www.terraform.io/docs/configuration-0-11/resources.html#timeouts) for certain actions:
+* `vpc_id` - (Required, String) The Id of the vpc.
+* `region_id` - (Optional, Computed, String) The region of the vpc. If not set, the current region will instead of.
+
+## Timeouts
+
+-> **NOTE:** Available since v1.110.0.
+
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
 
 * `create` - (Defaults to 5 mins) Used when creating the Private Zone Attachment.
 * `update` - (Defaults to 5 mins) Used when updating the Private Zone Attachment.
-* `delete` - (Defaults to 5 mins) Used when terminating the Private Zone Attachment. 
+* `delete` - (Defaults to 5 mins) Used when terminating the Private Zone Attachment.
 
 ## Attributes Reference
 

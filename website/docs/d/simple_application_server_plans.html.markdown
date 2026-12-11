@@ -7,11 +7,11 @@ description: |-
   Provides a list of Simple Application Server Plans to the user.
 ---
 
-# alicloud\_simple\_application\_server\_plans
+# alicloud_simple_application_server_plans
 
 This data source provides the Simple Application Server Plans of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.135.0+.
+-> **NOTE:** Available since v1.135.0.
 
 ## Example Usage
 
@@ -35,25 +35,32 @@ output "simple_application_server_plan_id_1" {
 
 The following arguments are supported:
 
-* `ids` - (Optional, ForceNew, Computed)  A list of Instance Plan IDs.
-* `bandwidth` - The peak bandwidth. Unit: Mbit/s.
-* `core` - The number of CPU cores.
-* `disk_size` - The size of the enhanced SSD (ESSD). Unit: GB.
-* `flow` - The monthly data transfer quota. Unit: GB.
-* `memory` - The memory size. Unit: GB.
-* `platform` - (Available in v1.161.0) The platform of Plan supported. Valid values: ["Linux", "Windows"].
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
+* `ids` - (Optional, Computed, List)  A list of Instance Plan IDs.
+* `bandwidth` - (Optional, Int) The peak bandwidth. Unit: Mbit/s.
+* `core` - (Optional, Int) The number of CPU cores.
+* `disk_size` - (Optional, Int) The size of the enhanced SSD (ESSD). Unit: GB.
+* `flow` - (Optional, Int) The monthly data transfer quota. Unit: GB.
+* `memory` - (Optional, Float) The memory size. Unit: GB.
+* `platform` - (Optional, String) Available in v1.161.0. The platform of Plan supported. Valid values: `Linux`, `Windows`.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `plans` - A list of Simple Application Server Plans. Each element contains the following attributes:
-	* `bandwidth` - The peak bandwidth. Unit: Mbit/s.
-	* `core` - The number of CPU cores.
-	* `disk_size` - The size of the enhanced SSD (ESSD). Unit: GB.
-	* `flow` - The monthly data transfer quota. Unit: GB.
-	* `id` - The ID of the Instance Plan.
-	* `plan_id` - The ID of the Instance Plan.
-	* `memory` - The memory size. Unit: GB.
-	* `support_platform` - (Available in v1.161.0) The platform of Plan supported.
+* `plans` - A list of Simple Application Server Plans.
+
+---
+
+### `plans`
+
+The plans supports the following attributes:
+
+* `bandwidth` - (Int) The peak bandwidth. Unit: Mbit/s.
+* `core` - (Int) The number of CPU cores.
+* `disk_size` - (Int) The size of the enhanced SSD (ESSD). Unit: GB.
+* `flow` - (Int) The monthly data transfer quota. Unit: GB.
+* `id` - (String) The ID of the Instance Plan.
+* `plan_id` - (String) The ID of the Instance Plan.
+* `memory` - (Float) The memory size. Unit: GB.
+* `support_platform` - (String, Available in v1.161.0) The platform of Plan supported.

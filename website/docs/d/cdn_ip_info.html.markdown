@@ -7,11 +7,11 @@ description: |-
   Verify whether an IP is a CDN node.
 ---
 
-# alicloud\_cdn\_ip\_info
+# alicloud_cdn_ip_info
 
 This data source provides the function of verifying whether an IP is a CDN node.
 
--> **NOTE:** Available in v1.153.0+.
+-> **NOTE:** Available since v1.153.0.
 
 ## Example Usage
 
@@ -28,13 +28,14 @@ data "alicloud_cdn_ip_info" "ip_test" {
 
 The following arguments are supported:
 
-* `ip` - (Required, ForceNew)  Specify IP address.
+* `ip` - (Required, String)  Specify IP address.
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
-* `cdn_ip` - Whether it belongs to an Alibaba Cloud CDN node.Valid values: `True`, `False`.
-* `isp` - The operator's Chinese name, e.g. `电信`.
-* `isp_ename` - The operator's English name, e.g. `telecom`.
-* `region` - Chinese name of the region, e.g. `中国-贵州省-贵阳市`.
-* `region_ename` - English name of the region, e.g. `China-Guizhou-guiyang`.
+
+* `cdn_ip` - (String) Whether it belongs to an Alibaba Cloud CDN node.Valid values: `True`, `False`.
+* `isp` - (String) The operator's Chinese name, e.g. `电信`.
+* `isp_ename` - (String) The operator's English name, e.g. `telecom`.
+* `region` - (String) Chinese name of the region, e.g. `中国-贵州省-贵阳市`.
+* `region_ename` - (String) English name of the region, e.g. `China-Guizhou-guiyang`.

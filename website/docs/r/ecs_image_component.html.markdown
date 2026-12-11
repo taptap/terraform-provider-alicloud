@@ -2,22 +2,27 @@
 subcategory: "ECS"
 layout: "alicloud"
 page_title: "Alicloud: alicloud_ecs_image_component"
-sidebar_current: "docs-alicloud-resource-ecs-image-component"
 description: |-
   Provides a Alicloud ECS Image Component resource.
 ---
 
-# alicloud\_ecs\_image\_component
+# alicloud_ecs_image_component
 
 Provides a ECS Image Component resource.
 
 For information about ECS Image Component and how to use it, see [What is Image Component](https://www.alibabacloud.com/help/en/doc-detail/200424.htm).
 
--> **NOTE:** Available in v1.159.0+.
+-> **NOTE:** Available since v1.159.0.
 
 ## Example Usage
 
 Basic Usage
+
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_ecs_image_component&exampleId=8f92edce-12ca-de82-52fd-cf441590ea9a6d95664b&activeTab=example&spm=docs.r.ecs_image_component.0.8f92edce12&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
 
 ```terraform
 data "alicloud_resource_manager_resource_groups" "default" {
@@ -37,23 +42,55 @@ resource "alicloud_ecs_image_component" "example" {
 }
 ```
 
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_ecs_image_component&spm=docs.r.ecs_image_component.example&intl_lang=EN_US)
+
 ## Argument Reference
 
 The following arguments are supported:
 
-* `component_type` - (Optional, ForceNew, Computed) The type of the image component. Only image building components are supported. Valid values: `Build`.
-* `content` - (Required, ForceNew) The content of the image component. The content can consist of up to 127 commands.
-* `description` - (Optional, ForceNew) The description of the image component. The description must be `2` to `256` characters in length and cannot start with `http://` or `https://`.
-* `image_component_name` - (Optional, Computed, ForceNew) The name of the image component. The name must be `2` to `128` characters in length. It must start with a letter and cannot start with `http://` or `https://`. It can contain letters, digits, colons (:), underscores (_), periods (.), and hyphens (-).
-* `resource_group_id` - (Optional, ForceNew) The ID of the resource group to which to assign the image component.
-* `system_type` - (Optional, ForceNew, Computed) The operating system type supported by the image component. Only Linux is supported. Valid values: `Linux`.
-* `tags` - (Optional, ForceNew) A mapping of tags to assign to the resource.
+* `component_type` - (Optional, ForceNew, Computed, String) The component type. Supports mirrored build components and test components. Valid values: `Build`, `Test`.
+
+  Value range:
+  - Build
+  - Test
+
+  Default value: `Build`.
+
+  -> **NOTE:**  Build components can only be used in build templates and test components can only be used in test templates.
+
+* `component_version` - (Optional, ForceNew, Computed, String, Available since v1.235.0) The component version number, which is used in conjunction with the component name, is in the format of major.minor.patch and is a non-negative integer.
+
+  The default value is `(x+1).0.0`, where x is the maximum major version of the current component.
+* `content` - (Required, ForceNew, String) Component content. Consists of multiple commands. The maximum number of commands cannot exceed 127. Details of supported commands and command formats,
+* `description` - (Optional, ForceNew, String) Description information. It must be 2 to 256 characters in length and cannot start with http:// or https.
+* `image_component_name` - (Optional, ForceNew, Computed, String) The component name. It must be 2 to 128 characters in length and start with an uppercase letter or a Chinese character. It cannot start with http:// or https. Can contain Chinese, English, numbers, half-length colons (:), underscores (_), half-length periods (.), or dashes (-).
+
+  -> **NOTE:**  When `Name` is not set, the `ImageComponentId` return value is used by default.
+
+* `resource_group_id` - (Optional, Computed, String) The ID of the enterprise resource group to which the created image component belongs.
+* `system_type` - (Optional, ForceNew, Computed, String) The operating system supported by the component. Valid values: `Linux`, `Windows`.
+
+  Value range:
+  - Linux
+  - Windows
+
+  Default value: `Linux`.
+* `tags` - (Optional, Map) List of label key-value pairs.
 
 ## Attributes Reference
 
 The following attributes are exported:
 
-* `id` - The resource ID in terraform of Image Component.
+* `id` - The ID of the resource supplied above.
+* `create_time` - (String) Component creation time.
+
+## Timeouts
+
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
+
+* `create` - (Defaults to 5 mins) Used when create the Image Component.
+* `delete` - (Defaults to 5 mins) Used when delete the Image Component.
+* `update` - (Defaults to 5 mins) Used when update the Image Component.
 
 ## Import
 

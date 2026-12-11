@@ -7,7 +7,7 @@ description: |-
   Provides a Alicloud logtail attachment resource.
 ---
 
-# alicloud\_logtail\_attachment
+# alicloud_logtail_attachment
 
 The Logtail access service is a log collection agent provided by Log Service.
 You can use Logtail to collect logs from servers such as Alibaba Cloud Elastic
@@ -17,19 +17,32 @@ This resource amis to attach one logtail configure to a machine group.
 
 -> **NOTE:** One logtail configure can be attached to multiple machine groups and one machine group can attach several logtail configures.
 
+-> **NOTE:** Available since v1.30.0+.
+
 ## Example Usage
 
 Basic Usage
 
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_logtail_attachment&exampleId=efc3eb85-d6ae-b13c-578a-d54b0589f151a4c74fa3&activeTab=example&spm=docs.r.logtail_attachment.0.efc3eb85d6&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
+
 ```terraform
-resource "alicloud_log_project" "test" {
-  name        = "test-tf2"
-  description = "create by terraform"
+resource "random_integer" "default" {
+  max = 99999
+  min = 10000
 }
 
-resource "alicloud_log_store" "test" {
-  project               = alicloud_log_project.test.name
-  name                  = "tf-test-logstore"
+resource "alicloud_log_project" "example" {
+  project_name = "terraform-example-${random_integer.default.result}"
+  description  = "terraform-example"
+}
+
+resource "alicloud_log_store" "example" {
+  project_name          = alicloud_log_project.example.project_name
+  logstore_name         = "example-store"
   retention_period      = 3650
   shard_count           = 3
   auto_split            = true
@@ -37,51 +50,50 @@ resource "alicloud_log_store" "test" {
   append_meta           = true
 }
 
-resource "alicloud_log_machine_group" "test" {
-  project       = alicloud_log_project.test.name
-  name          = "tf-log-machine-group"
-  topic         = "terraform"
-  identify_list = ["10.0.0.1", "10.0.0.3", "10.0.0.2"]
-}
-
-resource "alicloud_logtail_config" "test" {
-  project      = alicloud_log_project.test.name
-  logstore     = alicloud_log_store.test.name
+resource "alicloud_logtail_config" "example" {
+  project      = alicloud_log_project.example.project_name
+  logstore     = alicloud_log_store.example.logstore_name
   input_type   = "file"
-  log_sample   = "test"
-  name         = "tf-log-config"
+  name         = "terraform-example"
   output_type  = "LogService"
   input_detail = <<DEFINITION
-  	{
-		"logPath": "/logPath",
-		"filePattern": "access.log",
-		"logType": "json_log",
-		"topicFormat": "default",
-		"discardUnmatch": false,
-		"enableRawLog": true,
-		"fileEncoding": "gbk",
-		"maxDepth": 10
-	}
-	
-DEFINITION
-
+   {
+  "logPath": "/logPath",
+  "filePattern": "access.log",
+  "logType": "json_log",
+  "topicFormat": "default",
+  "discardUnmatch": false,
+  "enableRawLog": true,
+  "fileEncoding": "gbk",
+  "maxDepth": 10
+ }
+  DEFINITION
 }
 
-resource "alicloud_logtail_attachment" "test" {
-  project             = alicloud_log_project.test.name
-  logtail_config_name = alicloud_logtail_config.test.name
-  machine_group_name  = alicloud_log_machine_group.test.name
+resource "alicloud_log_machine_group" "example" {
+  project       = alicloud_log_project.example.project_name
+  name          = "terraform-example"
+  identify_type = "ip"
+  topic         = "terraform"
+  identify_list = ["10.0.0.1", "10.0.0.2"]
+}
+
+resource "alicloud_logtail_attachment" "example" {
+  project             = alicloud_log_project.example.project_name
+  logtail_config_name = alicloud_logtail_config.example.name
+  machine_group_name  = alicloud_log_machine_group.example.name
 }
 ```
+
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_logtail_attachment&spm=docs.r.logtail_attachment.example&intl_lang=EN_US)
 
 ## Argument Reference
 
 The following arguments are supported:
 
-* `project` - (Required, ForceNew) The project name to the log store belongs.
-* `logtail_config_name` - (Required, ForceNew) The Logtail configuration name, which is unique in the same project.
-* `machine_group_name` - (Required, ForceNew) The machine group name, which is unique in the same project.
-
+* `project` - (Required, ForceNew, String) The project name to the log store belongs.
+* `logtail_config_name` - (Required, ForceNew, String) The Logtail configuration name, which is unique in the same project.
+* `machine_group_name` - (Required, ForceNew, String) The machine group name, which is unique in the same project.
 
 ## Attributes Reference
 

@@ -2,39 +2,68 @@
 subcategory: "RAM"
 layout: "alicloud"
 page_title: "Alicloud: alicloud_ram_account_alias"
-sidebar_current: "docs-alicloud-resource-ram-account-alias"
 description: |-
-  Provides a RAM cloud account alias.
+  Provides a Alicloud RAM Account Alias resource.
 ---
 
-# alicloud\_ram\_account\_alias
+# alicloud_ram_account_alias
 
-Provides a RAM cloud account alias.
+Provides a RAM Account Alias resource.
 
+For information about RAM Account Alias and how to use it, see [What is Account Alias](https://next.api.alibabacloud.com/document/Ram/2015-05-01/SetAccountAlias).
+
+-> **NOTE:** Available since v1.0.0.
 
 ## Example Usage
 
+Basic Usage
+
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_ram_account_alias&exampleId=199509ee-dddc-e02e-194a-e933c48fe92a0ec7aefd&activeTab=example&spm=docs.r.ram_account_alias.0.199509eedd&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
+
 ```terraform
-# Create a alias for cloud account.
+variable "name" {
+  default = "tfexample"
+}
 resource "alicloud_ram_account_alias" "alias" {
-  account_alias = "hallo"
+  account_alias = var.name
 }
 ```
+
+### Deleting `alicloud_ram_account_alias` or removing it from your configuration
+
+Terraform cannot destroy resource `alicloud_ram_account_alias`. Terraform will remove this resource from the state file, however resources may remain.
+
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_ram_account_alias&spm=docs.r.ram_account_alias.example&intl_lang=EN_US)
+
 ## Argument Reference
 
 The following arguments are supported:
 
-* `account_alias` - (Required, ForceNew) Alias of cloud account. This name can have a string of 3 to 32 characters, must contain only alphanumeric characters or hyphens, such as "-", and must not begin with a hyphen.
+* `account_alias` - (Required, String) The alias of the account.
+It can be 3 to 32 characters in length and can contain lowercase letters, digits, and dashes (-).
 
 ## Attributes Reference
 
 The following attributes are exported:
 
-* `id` - The account alias ID, it's set to `account_alias`.
-* `account_alias` - The account alias.
+* `id` - The ID of the resource supplied above. This field is set to your Alibaba Cloud Account ID.
+
+## Timeouts
+
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
+
+* `create` - (Defaults to 5 mins) Used when create the Account Alias.
+* `delete` - (Defaults to 5 mins) Used when delete the Account Alias.
+* `update` - (Defaults to 5 mins) Used when update the Account Alias.
 
 ## Import
-RAM account alias can be imported using the id, e.g.
+
+RAM Account Alias can be imported using the id, e.g.
+
 ```shell
-$ terraform import alicloud_ram_account_alias.example my-alias
+$ terraform import alicloud_ram_account_alias.example <id>
 ```

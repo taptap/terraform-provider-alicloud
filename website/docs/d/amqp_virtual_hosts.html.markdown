@@ -7,11 +7,11 @@ description: |-
   Provides a list of Amqp Virtual Hosts to the user.
 ---
 
-# alicloud\_amqp\_virtual\_hosts
+# alicloud_amqp_virtual_hosts
 
 This data source provides the Amqp Virtual Hosts of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.126.0+.
+-> **NOTE:** Available since v1.126.0.
 
 ## Example Usage
 
@@ -40,17 +40,24 @@ output "amqp_virtual_host_id_2" {
 
 The following arguments are supported:
 
-* `ids` - (Optional, ForceNew, Computed)  A list of Virtual Host IDs. Its element value is same as Virtual Host Name.
-* `instance_id` - (Required, ForceNew) InstanceId.
-* `name_regex` - (Optional, ForceNew) A regex string to filter results by Virtual Host name.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
+* `ids` - (Optional, Computed, List)  A list of Virtual Host IDs. Its element value is same as Virtual Host Name.
+* `instance_id` - (Required, String) InstanceId.
+* `name_regex` - (Optional, String) A regex string to filter results by Virtual Host name.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `names` - A list of Virtual Host names.
-* `hosts` - A list of Amqp Virtual Hosts. Each element contains the following attributes:
-	* `id` - The ID of the Virtual Host.
-	* `instance_id` - InstanceId.
-	* `virtual_host_name` - VirtualHostName.
+* `names` - (List) A list of Virtual Host names.
+* `hosts` - A list of Amqp Virtual Hosts.
+
+---
+
+### `hosts`
+
+The hosts supports the following attributes:
+
+* `id` - (String) The ID of the Virtual Host.
+* `instance_id` - (String) InstanceId.
+* `virtual_host_name` - (String) VirtualHostName.

@@ -2,16 +2,27 @@
 subcategory: "RAM"
 layout: "alicloud"
 page_title: "Alicloud: alicloud_ram_user_policy_attachment"
-sidebar_current: "docs-alicloud-resource-ram-user-policy-attachment"
 description: |-
-  Provides a RAM User Policy attachment resource.
+  Provides a Alicloud RAM User Policy Attachment resource.
 ---
 
-# alicloud\_ram\_user\_policy\_attachment
+# alicloud_ram_user_policy_attachment
 
-Provides a RAM User Policy attachment resource. 
+Provides a RAM User Policy Attachment resource.
+
+For information about RAM User Policy Attachment and how to use it, see [What is User Policy Attachment](https://next.api.alibabacloud.com/document/Ram/2015-05-01/AttachPolicyToUser).
+
+-> **NOTE:** Available since v1.0.0.
 
 ## Example Usage
+
+Basic Usage
+
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_ram_user_policy_attachment&exampleId=ffbacece-4263-c8aa-5c15-37ac9c1cbb5b18c5b8b7&activeTab=example&spm=docs.r.ram_user_policy_attachment.0.ffbacece42&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
 
 ```terraform
 # Create a RAM User Policy attachment.
@@ -21,12 +32,16 @@ resource "alicloud_ram_user" "user" {
   mobile       = "86-18688888888"
   email        = "hello.uuu@aaa.com"
   comments     = "yoyoyo"
-  force        = true
+}
+
+resource "random_integer" "default" {
+  min = 10000
+  max = 99999
 }
 
 resource "alicloud_ram_policy" "policy" {
-  name        = "policyName"
-  document    = <<EOF
+  policy_name     = "tf-example-${random_integer.default.result}"
+  policy_document = <<EOF
   {
     "Statement": [
       {
@@ -44,34 +59,47 @@ resource "alicloud_ram_policy" "policy" {
       "Version": "1"
   }
   EOF
-  description = "this is a policy test"
-  force       = true
+  description     = "this is a policy test"
 }
 
 resource "alicloud_ram_user_policy_attachment" "attach" {
-  policy_name = alicloud_ram_policy.policy.name
+  policy_name = alicloud_ram_policy.policy.policy_name
   policy_type = alicloud_ram_policy.policy.type
   user_name   = alicloud_ram_user.user.name
 }
 ```
+
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_ram_user_policy_attachment&spm=docs.r.ram_user_policy_attachment.example&intl_lang=EN_US)
+
 ## Argument Reference
 
 The following arguments are supported:
 
-* `user_name` - (Required, ForceNew) Name of the RAM user. This name can have a string of 1 to 64 characters, must contain only alphanumeric characters or hyphens, such as "-",".","_", and must not begin with a hyphen.
-* `policy_name` - (Required, ForceNew) Name of the RAM policy. This name can have a string of 1 to 128 characters, must contain only alphanumeric characters or hyphen "-", and must not begin with a hyphen.
-* `policy_type` - (Required, ForceNew) Type of the RAM policy. It must be `Custom` or `System`.
+* `policy_name` - (Required, ForceNew, String) The name of the policy.
+* `policy_type` - (Required, ForceNew, String) Permission policy type. Valid values: `System`, `Custom`.
+  - Custom: Custom policy.
+  - System: System policy.
+* `user_name` - (Required, ForceNew, String) The name of the RAM user.
 
 ## Attributes Reference
 
 The following attributes are exported:
 
-* `id` - The attachment ID. Composed of policy name, policy type and user name with format `user:<policy_name>:<policy_type>:<user_name>`.
+* `id` - The ID of the resource supplied above. The value is formulated as `user:<policy_name>:<policy_type>:<user_name>`.
+
+## Timeouts
+
+-> **NOTE:** Available since v1.246.0.
+
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
+
+* `create` - (Defaults to 5 mins) Used when create the User Policy Attachment.
+* `delete` - (Defaults to 5 mins) Used when delete the User Policy Attachment.
 
 ## Import
 
-RAM User Policy attachment can be imported using the id, e.g.
+RAM User Policy Attachment can be imported using the id, e.g.
 
 ```shell
-$ terraform import alicloud_ram_user_policy_attachment.example user:my-policy:Custom:my-user
+$ terraform import alicloud_ram_user_policy_attachment.example user:<policy_name>:<policy_type>:<user_name>
 ```

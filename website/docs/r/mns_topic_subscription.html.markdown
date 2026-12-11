@@ -1,5 +1,5 @@
 ---
-subcategory: "Message Notification Service (MNS)"
+subcategory: "Message Service"
 layout: "alicloud"
 page_title: "Alicloud: alicloud_mns_topic_subscription"
 sidebar_current: "docs-alicloud-resource-mns-topic_subscription"
@@ -7,13 +7,13 @@ description: |-
   Provides a Alicloud MNS Topic Subscription resource.
 ---
 
-# alicloud\_mns\_topic\_subscription
+# alicloud_mns_topic_subscription
 
 Provides a MNS topic subscription resource.
 
 -> **NOTE:** Terraform will auto build a mns topic subscription  while it uses `alicloud_mns_topic_subscription` to build a mns topic subscription resource.
 
--> **DEPRECATED:**  This resource has been deprecated from version `1.188.0`. Please use new resource [message_service_subscription](https://www.terraform.io/docs/providers/alicloud/r/message_service_subscription).
+-> **DEPRECATED:**  This resource has been deprecated from version `1.188.0`. Please use new resource [message_service_subscription](https://registry.terraform.io/providers/aliyun/alicloud/latest/docs/resources/message_service_subscription).
 
 ## Example Usage
 
@@ -30,32 +30,35 @@ resource "alicloud_mns_topic_subscription" "subscription" {
   topic_name            = "tf-example-mnstopic"
   name                  = "tf-example-mnstopic-sub"
   filter_tag            = "test"
-  endpoint              = "http://www.xxx.com/xxx"
+  endpoint              = "http://www.example.com/xxx"
   notify_strategy       = "BACKOFF_RETRY"
   notify_content_format = "XML"
 }
 ```
 
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_mns_topic_subscription&spm=docs.r.mns_topic_subscription.example&intl_lang=EN_US)
+
 ## Argument Reference
 
 The following arguments are supported:
 
-* `topic_name`- (Required, ForceNew) The topic which The subscription belongs to was named with the name.A topic name must start with an English letter or a digit, and can contain English letters, digits, and hyphens, with the length not exceeding 256 characters.
-* `name` - (Required, ForceNew) Two topics subscription on a single account in the same topic cannot have the same name. A topic subscription name must start with an English letter or a digit, and can contain English letters, digits, and hyphens, with the length not exceeding 256 characters.
-* `notify_strategy` - (Optional) The NotifyStrategy attribute of Subscription. This attribute specifies the retry strategy when message sending fails. The Valid values: `EXPONENTIAL_DECAY_RETRY` and `BACKOFF_RETRY`. Default value to `BACKOFF_RETRY` .
-* `notify_content_format` - (Optional, ForceNew) The NotifyContentFormat attribute of Subscription. This attribute specifies the content format of the messages pushed to users. The valid values: `SIMPLIFIED`, `XML` and `JSON`. Default to `SIMPLIFIED`.
-* `endpoint` - (Required, ForceNew) The endpoint has three format. Available values format:
-- `HTTP Format`: http://xxx.com/xxx
-- `Queue Format`: acs:mns:{REGION}:{AccountID}:queues/{QueueName}
-- `Email Format`: mail:directmail:{MailAddress}
+* `topic_name`- (Required, ForceNew, String) The topic which The subscription belongs to was named with the name.A topic name must start with an English letter or a digit, and can contain English letters, digits, and hyphens, with the length not exceeding 256 characters.
+* `name` - (Required, ForceNew, String) Two topics subscription on a single account in the same topic cannot have the same name. A topic subscription name must start with an English letter or a digit, and can contain English letters, digits, and hyphens, with the length not exceeding 256 characters.
+* `notify_strategy` - (Optional, String) The NotifyStrategy attribute of Subscription. This attribute specifies the retry strategy when message sending fails. The Valid values: `EXPONENTIAL_DECAY_RETRY` and `BACKOFF_RETRY`. Default value to `BACKOFF_RETRY` .
+* `notify_content_format` - (Optional, ForceNew, String) The NotifyContentFormat attribute of Subscription. This attribute specifies the content format of the messages pushed to users. The valid values: `SIMPLIFIED`, `XML` and `JSON`. Default to `SIMPLIFIED`.
+* `endpoint` - (Required, ForceNew, String) The endpoint has three format. Available values format:
 
-* `filter_tag` - (Optional, ForceNew) The length should be shorter than 16.
+* `HTTP Format`: `http://xxx.com/xxx`
+* `Queue Format`: acs:mns:{REGION}:{AccountID}:queues/{QueueName}
+* `Email Format`: mail:directmail:{MailAddress}
+
+* `filter_tag` - (Optional, ForceNew, String) The length should be shorter than 16.
 
 ## Attributes Reference
 
 The following attributes are exported:
 
-* `id` - The ID of the topic subscription.Format to topic_name:name
+* `id` - The ID of the topic subscription.Format to `topic_name`:name
 
 ## Import
 

@@ -7,11 +7,11 @@ description: |-
   Provides a list of Cddc Zones to the user.
 ---
 
-# alicloud\_cddc\_zones
+# alicloud_cddc_zones
 
 This data source provides the Cddc Zones of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.147.0+.
+-> **NOTE:** Available since v1.147.0.
 
 ## Example Usage
 
@@ -29,14 +29,21 @@ output "cddc_zones_id_1" {
 
 The following arguments are supported:
 
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `zones` - A list of Cddc Zones. Each element contains the following attributes:
-	* `region_id` - The ID of the region.
-	* `zone_id` - The ID of the zone.
-	* `id` - The ID of the zone.
-	
+* `ids` - (List) A list of Cddc Zone IDs.
+* `zones` - A list of Cddc Zones.
+
+---
+
+### `zones`
+
+The zones supports the following attributes:
+
+* `region_id` - (String) The ID of the region.
+* `zone_id` - (String) The ID of the zone.
+* `id` - (String) The ID of the zone.

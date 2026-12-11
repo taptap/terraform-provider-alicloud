@@ -1,5 +1,5 @@
 ---
-subcategory: "RAM"
+subcategory: "ECS"
 layout: "alicloud"
 page_title: "Alicloud: alicloud_ram_role_attachment"
 sidebar_current: "docs-alicloud-resource-ram-role-attachment"
@@ -7,9 +7,13 @@ description: |-
   Provides a RAM role attachment resource to bind role for several ECS instances.
 ---
 
-# alicloud\_ram\_role\_attachment
+# alicloud_ram_role_attachment
 
 Provides a RAM role attachment resource to bind role for several ECS instances.
+
+-> **DEPRECATED:** Deprecated since v1.250.0.
+
+-> **DEPRECATED:** This resource has been deprecated from version `1.250.0`. Please use new resource [alicloud_ecs_ram_role_attachment](https://registry.terraform.io/providers/aliyun/alicloud/latest/docs/resources/ecs_ram_role_attachment).
 
 ## Example Usage
 
@@ -20,9 +24,10 @@ data "alicloud_zones" "default" {
 }
 
 data "alicloud_instance_types" "default" {
-  availability_zone = data.alicloud_zones.default.zones[0].id
-  cpu_core_count    = 2
-  memory_size       = 4
+  availability_zone    = data.alicloud_zones.default.zones[0].id
+  cpu_core_count       = 2
+  memory_size          = 8
+  instance_type_family = "ecs.g6"
 }
 
 data "alicloud_images" "default" {
@@ -37,15 +42,15 @@ resource "alicloud_vpc" "default" {
 }
 
 resource "alicloud_vswitch" "default" {
-  vpc_id     = alicloud_vpc.default.id
-  cidr_block = "172.16.0.0/24"
-  zone_id    = data.alicloud_zones.default.zones[0].id
-  name       = var.name
+  vpc_id       = alicloud_vpc.default.id
+  cidr_block   = "172.16.0.0/24"
+  zone_id      = data.alicloud_zones.default.zones[0].id
+  vswitch_name = var.name
 }
 
 resource "alicloud_security_group" "default" {
-  name   = var.name
-  vpc_id = alicloud_vpc.default.id
+  security_group_name = var.name
+  vpc_id              = alicloud_vpc.default.id
 }
 
 resource "alicloud_security_group_rule" "default" {
@@ -77,7 +82,7 @@ resource "alicloud_instance" "foo" {
 }
 
 resource "alicloud_ram_role" "role" {
-  name     = "testrole"
+  name     = "terraform-example"
   document = <<EOF
   {
     "Statement": [
@@ -93,7 +98,7 @@ resource "alicloud_ram_role" "role" {
     ],
     "Version": "1"
   }
-  
+
 EOF
 
 
@@ -107,16 +112,11 @@ resource "alicloud_ram_role_attachment" "attach" {
 }
 ```
 
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_ram_role_attachment&spm=docs.r.ram_role_attachment.example&intl_lang=EN_US)
+
 ## Argument Reference
 
 The following arguments are supported:
 
-* `role_name` - (Required, ForceNew) The name of role used to bind. This name can have a string of 1 to 64 characters, must contain only alphanumeric characters or hyphens, such as "-", "_", and must not begin with a hyphen.
-* `instance_ids` - (Required, ForceNew) The list of ECS instance's IDs.
-
-## Attributes Reference
-
-The following attributes are exported:
-
-* `role_name` - The name of the role.
-* `instance_ids` The list of ECS instance's IDs.
+* `role_name` - (Required, ForceNew, String) The name of role used to bind. This name can have a string of 1 to 64 characters, must contain only alphanumeric characters or hyphens, such as "-", "_", and must not begin with a hyphen.
+* `instance_ids` - (Required, ForceNew, Set) The list of ECS instance's IDs.

@@ -7,11 +7,11 @@ description: |-
   Provides a list of Vpc Peer Connections to the user.
 ---
 
-# alicloud\_vpc\_peer\_connections
+# alicloud_vpc_peer_connections
 
 This data source provides the Vpc Peer Connections of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.186.0+.
+-> **NOTE:** Available since v1.186.0.
 
 ## Example Usage
 
@@ -35,27 +35,34 @@ output "vpc_peer_connection_id_2" {
 
 The following arguments are supported:
 
-* `ids` - (Optional, ForceNew, Computed)  A list of PeerConnection IDs.
-* `name_regex` - (Optional, ForceNew) A regex string to filter results by PeerConnection name.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
-* `peer_connection_name` - (Optional, ForceNew) The name of the resource.
-* `status` - (Optional, ForceNew) The status of the resource. Valid values: `Accepting`, `Activated`, `Creating`, `Deleted`, `Deleting`, `Expired`, `Rejected`, `Updating`.
-* `vpc_id` - (Optional, ForceNew) The ID of the requester VPC.
+* `ids` - (Optional, Computed, List)  A list of PeerConnection IDs.
+* `name_regex` - (Optional, String) A regex string to filter results by PeerConnection name.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
+* `peer_connection_name` - (Optional, String) The name of the resource.
+* `status` - (Optional, String) The status of the resource. Valid values: `Accepting`, `Activated`, `Creating`, `Deleted`, `Deleting`, `Expired`, `Rejected`, `Updating`.
+* `vpc_id` - (Optional, String) The ID of the requester VPC.
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `names` - A list of PeerConnection names.
-* `connections` - A list of Vpc Peer Connections. Each element contains the following attributes:
-		* `accepting_ali_uid` - The ID of the Alibaba Cloud account (primary account) of the receiving end of the VPC peering connection to be created.
-		* `accepting_region_id` - The region ID of the recipient of the VPC peering connection to be created.
-		* `accepting_vpc_id` - The VPC ID of the receiving end of the VPC peer connection.
-		* `bandwidth` - The bandwidth of the VPC peering connection to be modified. Unit: Mbps.
-		* `create_time` - The creation time of the resource.
-		* `description` - The description of the VPC peer connection to be created.
-		* `id` - The ID of the PeerConnection.
-		* `peer_connection_id` - The first ID of the resource.
-		* `peer_connection_name` - The name of the resource.
-		* `status` - The status of the resource.
-		* `vpc_id` - The ID of the requester VPC.
+* `names` - (List) A list of PeerConnection names.
+* `connections` - A list of Vpc Peer Connections.
+
+---
+
+### `connections`
+
+The connections supports the following attributes:
+
+* `accepting_ali_uid` - (Int) The ID of the Alibaba Cloud account (primary account) of the receiving end of the VPC peering connection to be created.
+* `accepting_region_id` - (String) The region ID of the recipient of the VPC peering connection to be created.
+* `accepting_vpc_id` - (String) The VPC ID of the receiving end of the VPC peer connection.
+* `bandwidth` - (Int) The bandwidth of the VPC peering connection to be modified. Unit: Mbps.
+* `create_time` - (String) The creation time of the resource.
+* `description` - (String) The description of the VPC peer connection to be created.
+* `id` - (String) The ID of the PeerConnection.
+* `peer_connection_id` - (String) The first ID of the resource.
+* `peer_connection_name` - (String) The name of the resource.
+* `status` - (String) The status of the resource.
+* `vpc_id` - (String) The ID of the requester VPC.

@@ -7,94 +7,106 @@ description: |-
   Provides a Alicloud Cloud SSO Access Configuration resource.
 ---
 
-# alicloud\_cloud\_sso\_access\_configuration
+# alicloud_cloud_sso_access_configuration
 
 Provides a Cloud SSO Access Configuration resource.
 
-For information about Cloud SSO Access Configuration and how to use it, see [What is Access Configuration](https://www.alibabacloud.com/help/en/doc-detail/266737.html).
+For information about Cloud SSO Access Configuration and how to use it, see [What is Access Configuration](https://www.alibabacloud.com/help/en/cloudsso/latest/api-cloudsso-2021-05-15-createaccessconfiguration).
 
--> **NOTE:** Available in v1.145.0+.
-
--> **NOTE:** Cloud SSO Only Support `cn-shanghai` And `us-west-1` Region
+-> **NOTE:** Available since v1.145.0.
 
 ## Example Usage
 
 Basic Usage
 
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_cloud_sso_access_configuration&exampleId=2b1babd0-0321-8746-6959-5cb65fd1515e7aa117e2&activeTab=example&spm=docs.r.cloud_sso_access_configuration.0.2b1babd003&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
+
 ```terraform
 variable "name" {
-  default = "example-value"
+  default = "terraform-example"
 }
-data "alicloud_cloud_sso_directories" "default" {}
-resource "alicloud_cloud_sso_directory" "default" {
-  count          = length(data.alicloud_cloud_sso_directories.default.ids) > 0 ? 0 : 1
-  directory_name = var.name
+
+provider "alicloud" {
+  region = "cn-shanghai"
 }
+
+data "alicloud_cloud_sso_directories" "default" {
+}
+
 resource "alicloud_cloud_sso_access_configuration" "default" {
+  directory_id              = data.alicloud_cloud_sso_directories.default.directories.0.id
   access_configuration_name = var.name
-  directory_id              = length(data.alicloud_cloud_sso_directories.default.ids) > 0 ? data.alicloud_cloud_sso_directories.default.ids[0] : concat(alicloud_cloud_sso_directory.default.*.id, [""])[0]
   permission_policies {
+    permission_policy_type     = "Inline"
+    permission_policy_name     = var.name
     permission_policy_document = <<EOF
-		{
+    {
         "Statement":[
-        {
+      {
         "Action":"ecs:Get*",
         "Effect":"Allow",
         "Resource":[
             "*"
         ]
-        }
-        ],
-			"Version": "1"
-		}
-	  EOF
-    permission_policy_type     = "Inline"
-    permission_policy_name     = var.name
+      }
+      ],
+        "Version": "1"
+    }
+    EOF
   }
 }
 ```
+
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_cloud_sso_access_configuration&spm=docs.r.cloud_sso_access_configuration.example&intl_lang=EN_US)
 
 ## Argument Reference
 
 The following arguments are supported:
 
-* `access_configuration_name` - (Required, ForceNew) The AccessConfigurationName of the Access Configuration. The name of the resource. The name can be up to `32` characters long and can contain letters, digits, and hyphens (-).
-* `description` - (Optional) The Description of the  Access Configuration. The description can be up to `1024` characters long.
-* `directory_id` - (Required, ForceNew) The ID of the Directory.
-* `permission_policies` - (Optional) The Policy List. See the following `Block permission_policies`.
-* `relay_state` - (Optional) The RelayState of the Access Configuration, Cloud SSO users use this access configuration to access the RD account, the initial access page address. Must be the Alibaba Cloud console page, the default is the console home page.
-* `session_duration` - (Optional, Computed) The SessionDuration of the Access Configuration. Valid Value: `900` to `43200`. Unit: Seconds.
-* `force_remove_permission_policies` - (Optional) This parameter is used to force deletion `permission_policies`. Valid Value: `true` and `false`.
+* `directory_id` - (Required, ForceNew, String) The ID of the Directory.
+* `access_configuration_name` - (Required, ForceNew, String) The name of the access configuration. The name can be up to `32` characters long and can contain letters, digits, and hyphens (-).
+* `session_duration` - (Optional, Computed, Int) The SessionDuration of the Access Configuration. Unit: Seconds. Valid values: `900` to `43200`.
+* `relay_state` - (Optional, String) The RelayState of the Access Configuration, Cloud SSO users use this access configuration to access the RD account, the initial access page address. Must be the Alibaba Cloud console page, the default is the console home page.
+* `description` - (Optional, String) The description of the access configuration. The description can be up to `1024` characters in length.
+* `permission_policies` - (Optional, Set) The Policy List. See [`permission_policies`](#permission_policies) below.
+* `force_remove_permission_policies` - (Optional, Bool) This parameter is used to force deletion `permission_policies`. Valid Value: `true`, `false`.
 
-* **NOTE:** The `permission_policies` will be removed automatically when the resource is deleted, please operate with caution. If there are left more permission policies in the access configuration, please remove them before deleting the access configuration.
+  -> **NOTE:** The `permission_policies` will be removed automatically when the resource is deleted, please operate with caution. If there are left more permission policies in the access configuration, please remove them before deleting the access configuration.
 
-#### Block permission_policies
+---
 
-The permission_policies supports the following: 
+### `permission_policies`
 
-* `permission_policy_document` - (Optional, Sensitive) The Content of Policy.
-* `permission_policy_name` - (Required) The Policy Name of policy. The name of the resource. 
-* `permission_policy_type` - (Required) The Policy Type of policy. Valid values: `System`, `Inline`.
+The permission_policies supports the following:
+
+* `permission_policy_type` - (Required, String) The type of the policy. Valid values: `System`, `Inline`.
+* `permission_policy_name` - (Required, String) The name of the policy.
+* `permission_policy_document` - (Optional, String) The configurations of the inline policy.
+
+  -> **NOTE:** If `permission_policy_type` is set to `Inline`, `permission_policy_document` is required.
 
 ## Attributes Reference
 
 The following attributes are exported:
 
-* `id` - The resource ID of Access Configuration. The value formats as `<directory_id>:<access_configuration_id>`.
-* `access_configuration_id` - The AccessConfigurationId of the Access Configuration.
+* `id` - The resource ID in terraform of Access Configuration. It formats as `<directory_id>:<access_configuration_id>`.
+* `access_configuration_id` - (String) The ID of the Access Configuration.
 
-### Timeouts
+## Timeouts
 
-The `timeouts` block allows you to specify [timeouts](https://www.terraform.io/docs/configuration-0-11/resources.html#timeouts) for certain actions:
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
 
 * `create` - (Defaults to 5 mins) Used when create the Access Configuration.
 * `update` - (Defaults to 5 mins) Used when update the Access Configuration.
 * `delete` - (Defaults to 5 mins) Used when delete the Access Configuration.
 
-
 ## Import
 
-Cloud SSO Access Configuration can be imported using the id, e.g.
+Cloud SSO Access Configuration can be imported using the id, which consists of directory_id and access_configuration_id, e.g.
 
 ```shell
 $ terraform import alicloud_cloud_sso_access_configuration.example <directory_id>:<access_configuration_id>

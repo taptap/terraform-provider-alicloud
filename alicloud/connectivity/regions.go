@@ -1,80 +1,79 @@
 package connectivity
 
+import "github.com/aliyun/terraform-provider-alicloud/alicloud/client/config"
+
 // Region represents ECS region
-type Region string
+type Region = config.Region
 
 // Constants of region definition
 const (
-	Hangzhou    = Region("cn-hangzhou")
-	Qingdao     = Region("cn-qingdao")
-	Beijing     = Region("cn-beijing")
-	Hongkong    = Region("cn-hongkong")
-	Shenzhen    = Region("cn-shenzhen")
-	Shanghai    = Region("cn-shanghai")
-	Zhangjiakou = Region("cn-zhangjiakou")
-	Huhehaote   = Region("cn-huhehaote")
-	ChengDu     = Region("cn-chengdu")
-	HeYuan      = Region("cn-heyuan")
-	WuLanChaBu  = Region("cn-wulanchabu")
-	GuangZhou   = Region("cn-guangzhou")
-	NanJing     = Region("cn-nanjing")
-	FuZhou      = Region("cn-fuzhou")
+	Hangzhou    = config.Hangzhou
+	Qingdao     = config.Qingdao
+	Beijing     = config.Beijing
+	Hongkong    = config.Hongkong
+	Shenzhen    = config.Shenzhen
+	Shanghai    = config.Shanghai
+	Zhangjiakou = config.Zhangjiakou
+	Huhehaote   = config.Huhehaote
+	ChengDu     = config.ChengDu
+	HeYuan      = config.HeYuan
+	WuLanChaBu  = config.WuLanChaBu
+	GuangZhou   = config.GuangZhou
+	NanJing     = config.NanJing
+	FuZhou      = config.FuZhou
+	ZhongWei    = config.ZhongWei
 
-	APSouthEast1 = Region("ap-southeast-1")
-	APNorthEast1 = Region("ap-northeast-1")
-	APNorthEast2 = Region("ap-northeast-2")
-	APSouthEast2 = Region("ap-southeast-2")
-	APSouthEast3 = Region("ap-southeast-3")
-	APSouthEast5 = Region("ap-southeast-5")
-	APSouthEast6 = Region("ap-southeast-6")
-	APSouthEast7 = Region("ap-southeast-7")
+	APSouthEast1 = config.APSouthEast1
+	APNorthEast1 = config.APNorthEast1
+	APNorthEast2 = config.APNorthEast2
+	APSouthEast2 = config.APSouthEast2
+	APSouthEast3 = config.APSouthEast3
+	APSouthEast5 = config.APSouthEast5
+	APSouthEast6 = config.APSouthEast6
+	APSouthEast7 = config.APSouthEast7
+	APSouthEast8 = config.APSouthEast8
 
-	APSouth1 = Region("ap-south-1")
+	APSouth1 = config.APSouth1
 
-	USWest1 = Region("us-west-1")
-	USEast1 = Region("us-east-1")
+	USWest1      = config.USWest1
+	USEast1      = config.USEast1
+	USSouthEast1 = config.USSouthEast1
 
-	MEEast1    = Region("me-east-1")
-	MECentral1 = Region("me-central-1")
+	NASouth1 = config.NASouth1
 
-	EUCentral1 = Region("eu-central-1")
-	EUWest1    = Region("eu-west-1")
+	SAEast1 = config.SAEast1
 
-	RusWest1 = Region("rus-west-1")
+	MEEast1    = config.MEEast1
+	MECentral1 = config.MECentral1
 
-	HangzhouFinance     = Region("cn-hangzhou-finance")
-	HangzhouFinanceOSS  = Region("cn-hzfinance")
-	HangzhouFinanceOSS1 = Region("cn-hzjbp")
+	EUCentral1 = config.EUCentral1
+	EUWest1    = config.EUWest1
+	EUWest2    = config.EUWest2
+	EUWest3    = config.EUWest3
 
-	BeijingFinance1   = Region("cn-beijing-finance-1")
-	BeijingFinancePub = Region("cn-beijing-finance-1-pub")
+	RusWest1 = config.RusWest1
 
-	ShanghaiFinance     = Region("cn-shanghai-finance-1")
-	ShanghaiFinance1Pub = Region("cn-shanghai-finance-1-pub")
-	ShenZhenFinance1    = Region("cn-shenzhen-finance-1")
-	ShenzhenFinance2    = Region("cn-szfinance")
-	ShenzhenFinance     = Region("cn-shenzhen-finance")
+	HangzhouFinance     = config.HangzhouFinance
+	HangzhouFinanceOSS  = config.HangzhouFinanceOSS
+	HangzhouFinanceOSS1 = config.HangzhouFinanceOSS1
 
-	CnNorth2Gov1 = Region("cn-north-2-gov-1")
+	BeijingFinance1   = config.BeijingFinance1
+	BeijingFinancePub = config.BeijingFinancePub
+
+	ShanghaiFinance     = config.ShanghaiFinance
+	ShanghaiFinance1Pub = config.ShanghaiFinance1Pub
+	ShenZhenFinance1    = config.ShenZhenFinance1
+	ShenzhenFinance2    = config.ShenzhenFinance2
+	ShenzhenFinance     = config.ShenzhenFinance
+
+	CnNorth2Gov1 = config.CnNorth2Gov1
 )
 
-var ValidRegions = []Region{
-	Hangzhou, Qingdao, Beijing, Shenzhen, Hongkong, Shanghai, Zhangjiakou, Huhehaote, ChengDu, HeYuan, WuLanChaBu, GuangZhou, NanJing, FuZhou,
-	USWest1, USEast1,
-	APNorthEast1, APNorthEast2, APSouthEast1, APSouthEast2, APSouthEast3, APSouthEast5, APSouthEast6, APSouthEast7,
-	APSouth1,
-	MEEast1, MECentral1,
-	EUCentral1, EUWest1,
-	CnNorth2Gov1,
-	ShenZhenFinance1, ShenzhenFinance2, ShenzhenFinance,
-	ShanghaiFinance1Pub, ShanghaiFinance,
-	HangzhouFinance, HangzhouFinanceOSS, HangzhouFinanceOSS1,
-	BeijingFinance1, BeijingFinancePub,
-}
+var ValidRegions = config.ValidRegions
 
 var EcsClassicSupportedRegions = []Region{Shenzhen, Shanghai, Beijing, Qingdao, Hangzhou, Hongkong, USWest1, APSouthEast1}
 var EcsSpotNoSupportedRegions = []Region{APSouth1}
-var EcsSccSupportedRegions = []Region{Shanghai, Beijing, Zhangjiakou}
+var EcsSccSupportedRegions = []Region{Hangzhou, Shanghai, Beijing, Zhangjiakou}
 var SlbGuaranteedSupportedRegions = []Region{Qingdao, Beijing, Hangzhou, Shanghai, Shenzhen, Zhangjiakou, Huhehaote, APSouthEast1, USEast1}
 var DrdsSupportedRegions = []Region{Beijing, Shenzhen, Hangzhou, Qingdao, Hongkong, Shanghai, Huhehaote, Zhangjiakou, APSouthEast1}
 var DrdsClassicNoSupportedRegions = []Region{Hongkong}
@@ -111,7 +110,11 @@ var CRNoSupportedRegions = []Region{Beijing, Hangzhou, Qingdao, Huhehaote, Zhang
 var MongoDBClassicNoSupportedRegions = []Region{Huhehaote, Zhangjiakou, APSouthEast2, APSouthEast3, APSouthEast5, APSouth1, USEast1, USWest1, APNorthEast1}
 var MongoDBMultiAzSupportedRegions = []Region{Hangzhou, Beijing, Shenzhen, EUCentral1}
 var DdoscooSupportedRegions = []Region{Hangzhou, APSouthEast1}
+var DdoscooInstanceSupportedRegions = []Region{Hangzhou}
+var DdoscooInstanceIntlSupportedRegions = []Region{APSouthEast1}
 var DdosbgpSupportedRegions = []Region{Hangzhou, Beijing, Shenzhen, Qingdao, Shanghai, Zhangjiakou, Huhehaote}
+var TagPolicySupportRegions = []Region{Shanghai, APSouthEast1}
+var MetaTagSupportRegions = []Region{Hangzhou}
 
 // var NetworkAclSupportedRegions = []Region{Hangzhou, Beijing, Shanghai, Hongkong, APSouthEast5, APSouth1}
 var EssScalingConfigurationMultiSgSupportedRegions = []Region{APSouthEast1, APSouth1}
@@ -119,21 +122,21 @@ var SlbClassicNoSupportedRegions = []Region{APNorthEast1, APSouthEast2, APSouthE
 var NasNoSupportedRegions = []Region{Qingdao, APSouth1, APSouthEast3, APSouthEast5}
 var OssVersioningSupportedRegions = []Region{APSouth1}
 var OssSseSupportedRegions = []Region{Qingdao, Hangzhou, Beijing, Shanghai, Shenzhen, Hongkong, APNorthEast1, APSouth1, USEast1}
+var OssDeepColdArchiveSupportedRegions = []Region{Hangzhou, Beijing, Shanghai, Shenzhen, APSouthEast1}
 var GpdbClassicNoSupportedRegions = []Region{APSouthEast2, APSouthEast3, APSouthEast5, APSouth1, USEast1, USWest1, APNorthEast1, EUCentral1}
 var OnsNoSupportRegions = []Region{APSouthEast5}
-var AlikafkaSupportedRegions = []Region{Hangzhou, Qingdao, Beijing, Hongkong, Shenzhen, Shanghai, Zhangjiakou, Huhehaote, ChengDu, HeYuan, APNorthEast1, APSouthEast1, APSouthEast3, EUCentral1, EUWest1, USEast1, USWest1}
 var SmartagSupportedRegions = []Region{Shanghai, ShanghaiFinance, Hongkong, APSouthEast1, APSouthEast2, APSouthEast3, APSouthEast5, EUCentral1, APNorthEast1}
 var YundunDbauditSupportedRegions = []Region{Hangzhou, Beijing, Shanghai}
 var HttpHttpsHealthCheckMehtodSupportedRegions = []Region{Hangzhou, Beijing, Shanghai, EUWest1, ChengDu, Qingdao, Hongkong, Shenzhen, APSouthEast5, Zhangjiakou, Huhehaote, MEEast1, APSouth1, EUCentral1, USWest1, APSouthEast3, APSouthEast2, APSouthEast1, APNorthEast1}
 var HBaseClassicSupportedRegions = []Region{Hangzhou, Beijing, Shanghai, Shenzhen}
 var EdasSupportedRegions = []Region{Hangzhou, Beijing, Shanghai, Shenzhen, Zhangjiakou, Qingdao, Hongkong}
-var CloudConfigSupportedRegions = []Region{Shanghai}
+var CloudConfigSupportedRegions = []Region{Shanghai, Hangzhou}
 var DBReadwriteSplittingConnectionSupportedRegions = []Region{APSouthEast1}
 var KVstoreClassicNetworkInstanceSupportRegions = []Region{Hangzhou, Beijing, Shanghai, APSouthEast1, USEast1, USWest1}
 var MaxComputeSupportRegions = []Region{}
 var FnfSupportRegions = []Region{Hangzhou, Beijing, Shanghai, Shenzhen, USWest1}
 var PrivateLinkRegions = []Region{EUCentral1}
-var BrainIndustrialRegions = []Region{Hangzhou}
+var BrainIndustrialRegions = []Region{Shanghai}
 var EciContainerGroupRegions = []Region{Hangzhou}
 var TsdbInstanceSupportRegions = []Region{Beijing, Hangzhou, Shenzhen, Shanghai, ShenZhenFinance1, Qingdao, Zhangjiakou, ShanghaiFinance, Hongkong, USWest1, APNorthEast1, EUWest1, APSouthEast1, APSouthEast2, APSouthEast3, EUCentral1, APSouthEast5, Zhangjiakou, CnNorth2Gov1}
 var VpcIpv6SupportRegions = []Region{Hangzhou, Shanghai, Shenzhen, Beijing, Huhehaote, Hongkong, APSouthEast1}
@@ -147,24 +150,27 @@ var CenTransitRouterVpcAttachmentSupportRegions = []Region{EUCentral1} // Not al
 var ARMSSupportRegions = []Region{Hangzhou, Shanghai, Beijing, APSouthEast1}
 var SaeSupportRegions = []Region{Hangzhou, Shanghai, Beijing, Zhangjiakou, Shenzhen, USWest1}
 var HbrSupportRegions = []Region{Hangzhou}
-var EcdSupportRegions = []Region{Hangzhou, Shanghai, Beijing, Shenzhen, Hongkong, APSouthEast1, APSouthEast2}
+var EcdSupportRegions = []Region{Hangzhou, Shanghai, Beijing, Shenzhen, Hongkong, APSouthEast2}
 var EcpSupportRegions = []Region{Hangzhou, Shanghai, Beijing, Shenzhen}
 var SddpSupportRegions = []Region{Hangzhou, Zhangjiakou, APSouthEast1}
 var DfsSupportRegions = []Region{Hangzhou, Zhangjiakou, Shanghai, Beijing, HeYuan, ChengDu, APSouthEast5, USEast1, RusWest1}
 var EventBridgeSupportRegions = []Region{Hangzhou, Zhangjiakou, Shanghai, Shenzhen, Beijing, HeYuan, ChengDu, Huhehaote, Hongkong, EUCentral1, USWest1, USEast1}
-var AlbSupportRegions = []Region{Hangzhou, Shanghai, Qingdao, Zhangjiakou, Beijing, WuLanChaBu, Shenzhen, ChengDu, Hongkong, APSouthEast1, APSouthEast2, APSouthEast3, APSouthEast5, APNorthEast1, EUCentral1, USEast1, APSouth1}
+var AlbSupportRegions = []Region{Shanghai}
+
+// var AlbSupportRegions = []Region{Hangzhou, Shanghai, Qingdao, Zhangjiakou, Beijing, WuLanChaBu, Shenzhen, ChengDu, Hongkong, APSouthEast1, APSouthEast2, APSouthEast3, APSouthEast5, APNorthEast1, EUCentral1, USEast1, APSouth1}
 var IMMSupportRegions = []Region{Hangzhou, Zhangjiakou, APSouthEast1, Shenzhen, Beijing, Shanghai}
 var CenTRSupportRegions = []Region{EUCentral1, APSouthEast1, Hangzhou, Shanghai, Beijing, Shenzhen, Hongkong, APSouthEast1, USEast1, APSouth1}
 var VbrSupportRegions = []Region{Hangzhou}
 var ClickHouseSupportRegions = []Region{Hangzhou, Qingdao, Beijing, Shenzhen, Hongkong, Shanghai, Zhangjiakou, Huhehaote, ChengDu, USWest1, USEast1, APSouthEast1, EUCentral1, EUWest1, APNorthEast1, APSouthEast1, APSouthEast5}
+var SelectDBSupportRegions = []Region{Hangzhou, Beijing, Shenzhen, Hongkong, Shanghai, Zhangjiakou, USWest1, USEast1, APSouthEast1, EUCentral1}
 var ClickHouseBackupPolicySupportRegions = []Region{Shanghai}
 var DatabaseGatewaySupportRegions = []Region{Hangzhou, Zhangjiakou, Shanghai, Beijing, Qingdao, Huhehaote, Shenzhen, ChengDu, Hongkong, APNorthEast1, APSouth1, APSouthEast1, APSouthEast2, APSouthEast3, EUWest1, EUCentral1, APSouthEast5, USWest1, USEast1}
-var CloudSsoSupportRegions = []Region{Shanghai, USWest1}
+var CloudSsoSupportRegions = []Region{Hongkong, Shanghai, USWest1}
 var SWASSupportRegions = []Region{Qingdao, Hangzhou, Beijing, Shenzhen, Shanghai, GuangZhou, Huhehaote, ChengDu, Zhangjiakou, Hongkong, APSouthEast1}
 var SurveillanceSystemSupportRegions = []Region{Beijing, Shenzhen, Qingdao}
 var VodSupportRegions = []Region{Shanghai}
 var OpenSearchSupportRegions = []Region{Beijing, Shenzhen, Hangzhou, Zhangjiakou, Qingdao, Shanghai, APSouthEast1}
-var GraphDatabaseSupportRegions = []Region{Shenzhen, Beijing, Qingdao, Shanghai, Hongkong, Zhangjiakou, Hangzhou, APSouthEast1, APSouthEast5, USWest1, USEast1, APSouth1}
+var GraphDatabaseSupportRegions = []Region{Shenzhen, Beijing, Qingdao, Shanghai, Hongkong, Zhangjiakou, Hangzhou, APSouthEast5, USWest1, USEast1, APSouth1}
 var DBFSSystemSupportRegions = []Region{Hangzhou}
 var EAISSystemSupportRegions = []Region{Hangzhou}
 var CloudAuthSupportRegions = []Region{Hangzhou}
@@ -179,18 +185,22 @@ var DTSSupportRegions = []Region{Hangzhou, APSouth1, ShenZhenFinance1, CnNorth2G
 var OOSSupportRegions = []Region{APSouthEast5, USWest1, EUWest1, Qingdao, ChengDu, Shanghai, Huhehaote, Shenzhen, APNorthEast1, APSouthEast1, EUCentral1, Hangzhou, Beijing, APSouth1, APSouthEast3, USEast1, Zhangjiakou, Hongkong, APSouthEast2}
 var MongoDBSupportRegions = []Region{APSouth1, Shanghai, APSouthEast2, WuLanChaBu, CnNorth2Gov1, Hangzhou, Beijing, Qingdao, Zhangjiakou, USWest1, GuangZhou, APSouthEast6, EUWest1, ChengDu, APSouthEast1, APSouthEast3, APSouthEast5, ShanghaiFinance, Hongkong, HeYuan, Huhehaote, USEast1, EUCentral1, APNorthEast1, Shenzhen, ShenZhenFinance1, MEEast1}
 var MongoDBServerlessSupportRegions = []Region{APSouthEast5, Shanghai, USEast1, Hongkong, HeYuan, Zhangjiakou, APSouthEast6, GuangZhou, Huhehaote, Beijing, Shenzhen, WuLanChaBu, ChengDu, Hangzhou, Qingdao, USWest1, APSouthEast1}
+var MongoDBTDESupportRegions = []Region{Hangzhou, Beijing, Shanghai}
 var FnFSupportRegions = []Region{Shenzhen, Beijing, Shanghai, APSouthEast1, USWest1, Hangzhou}
 var GaSupportRegions = []Region{Hangzhou}
 var AlidnsSupportRegions = []Region{Hangzhou, APSouthEast1}
 var VPCVbrHaSupportRegions = []Region{Hangzhou}
+var CenSupportRegions = []Region{Hangzhou}
 var ROSSupportRegions = []Region{USWest1, HeYuan, Zhangjiakou, Hongkong, APSouthEast3, EUCentral1, Huhehaote, APSouthEast6, Shenzhen, APSouth1, Qingdao, GuangZhou, APSouthEast2, WuLanChaBu, EUWest1, MEEast1, ChengDu, Shanghai, APSouthEast1, APSouthEast5, USEast1, Beijing, APNorthEast1, Hangzhou}
 var VPCBgpGroupSupportRegions = []Region{Hangzhou}
 var NASSupportRegions = []Region{HeYuan, Huhehaote, APSouthEast5, WuLanChaBu, CnNorth2Gov1, Qingdao, ChengDu, Hangzhou, APSouth1, ShenZhenFinance1, EUCentral1, Shenzhen, APSouthEast2, Beijing, Shanghai, ShanghaiFinance, APSouthEast1, APSouthEast6, APNorthEast1, APSouthEast3, GuangZhou, USEast1, EUWest1, Hongkong, Zhangjiakou, USWest1}
 var HBRSupportRegions = []Region{Beijing, ChengDu, Huhehaote, Qingdao, Shanghai, Shenzhen, Zhangjiakou, Hangzhou}
 var NASCPFSSupportRegions = []Region{Hangzhou, Shenzhen, Beijing, Shanghai, HeYuan, Huhehaote, WuLanChaBu, Qingdao, ChengDu}
-var WAFSupportRegions = []Region{Hangzhou, APSouth1}
+var WAFSupportRegions = []Region{APSouthEast1, Hangzhou}
 var MSCSupportRegions = []Region{Hangzhou}
 var VPCPublicIpAddressPoolCidrBlockSupportRegions = []Region{Hangzhou}
+var RDSInstanceClassesSupportRegions = []Region{Hangzhou}
+var ServerlessSupportRegions = []Region{APSouthEast1, Shanghai, Qingdao, Beijing, Zhangjiakou, Huhehaote, WuLanChaBu, Shenzhen, ChengDu, Hongkong, Hangzhou}
 
 // Other regions requires the custom should have icp
 var FCCustomDomainSupportRegions = []Region{EUCentral1, APSouthEast1}
@@ -221,14 +231,70 @@ var CloudFirewallSupportRegions = []Region{APSouthEast1, Hangzhou}
 var SMSSupportRegions = []Region{Hangzhou, APSouthEast1, APSouthEast5}
 var CloudMonitorServiceSupportRegions = []Region{ChengDu, GuangZhou, APSouthEast3, Beijing, WuLanChaBu, ShanghaiFinance, USWest1, APSouthEast5, Hongkong, Zhangjiakou, APNorthEast1, APSouthEast2, MEEast1, Huhehaote, USEast1, APSouth1, CnNorth2Gov1, Shanghai, EUWest1, APSouthEast1, Hangzhou, Qingdao, HeYuan, EUCentral1, Shenzhen}
 var DdosBgpSupportRegions = []Region{Shenzhen, GuangZhou, Hongkong, APSouthEast1, APSouthEast2, APSouthEast5, WuLanChaBu, MEEast1, EUCentral1, USEast1, HeYuan, APSouthEast3, APSouth1, EUWest1, APNorthEast1, ChengDu, Qingdao, Shanghai, Hangzhou, Beijing, Huhehaote, Zhangjiakou, USWest1}
-var VpnGatewayVpnAttachmentSupportRegions = []Region{APSouthEast2, EUCentral1}
+var VpnGatewayVpnAttachmentSupportRegions = []Region{EUCentral1}
 var EBSSupportRegions = []Region{USEast1, USWest1, ChengDu, Beijing, Shanghai, Hongkong, APSouthEast1, Shenzhen, HeYuan, APSouthEast5, Hangzhou}
 var VODSupportRegions = []Region{Beijing, APNorthEast1, CnNorth2Gov1, Shanghai, EUCentral1, Zhangjiakou, Shenzhen, Hongkong, APSouthEast1, Hangzhou, EUWest1, APSouthEast5, APSouth1, USWest1}
-var GPDBSupportRegions = []Region{Beijing, APSouth1, ChengDu, Shanghai, APSouthEast3, EUCentral1, Huhehaote, USWest1, ShanghaiFinance, Hongkong, APSouthEast2, USEast1, Zhangjiakou, Hangzhou, Shenzhen, EUWest1, APNorthEast1, APSouthEast1, APSouthEast5}
+var GPDBServerlessSupportRegions = []Region{Beijing, APSouth1, ChengDu, Shanghai, APSouthEast3, Huhehaote, USWest1, ShanghaiFinance, Hongkong, APSouthEast1, APSouthEast2, USEast1, Zhangjiakou, Shenzhen, EUWest1, APNorthEast1, APSouthEast5}
 var ApiGatewaySupportRegions = []Region{APSouthEast3, Huhehaote, APSouth1, Shanghai, Hongkong, Zhangjiakou, ChengDu, APSouthEast2, ShanghaiFinance, EUCentral1, EUWest1, MEEast1, Hangzhou, Beijing, HeYuan, Shenzhen, APSouthEast1, USEast1, APSouthEast5, CnNorth2Gov1, Qingdao, USWest1, APNorthEast1}
 var DMSEnterpriseSupportRegions = []Region{APSouthEast5, Shenzhen, Beijing, APSouth1, EUWest1, APSouthEast3, APNorthEast1, Hangzhou, Qingdao, Shanghai}
 var GPDBDBInstancePlanSupportRegions = []Region{Hangzhou}
-var ADBDBClusterLakeVersionSupportRegions = []Region{Hangzhou}
-var LindormInstanceRegions = []Region{Shanghai}
+var ADBDBClusterLakeVersionSupportRegions = []Region{Hangzhou, APSouthEast1}
+var LindormInstanceRegions = []Region{Hangzhou, APSouthEast1}
 var NLBSupportRegions = []Region{Hangzhou}
 var BpStudioApplicationSupportRegions = []Region{Hangzhou}
+var CloudFirewallVpcFirewallCenSupportRegions = []Region{Beijing, Hangzhou, Shanghai, Shenzhen, Hongkong, APSouthEast1, APSouthEast2, APSouthEast3, APSouthEast5, APSouthEast6, MEEast1}
+var CloudFirewallVpcFirewallSupportRegions = []Region{Beijing, Hangzhou, Shanghai, Shenzhen, Hongkong, APSouthEast1, APSouthEast2, APSouthEast3, APSouthEast5, APSouthEast6, MEEast1}
+var VPCSupportRegions = []Region{APSouth1, Shanghai, APSouthEast5, APSouthEast2, Beijing, Qingdao, ShanghaiFinance, ChengDu, USEast1, Hongkong, EUWest1, APNorthEast1, GuangZhou, CnNorth2Gov1, Shenzhen, APSouthEast1, Hangzhou, Zhangjiakou, APSouthEast3, Huhehaote, USWest1, MEEast1, WuLanChaBu, HeYuan, EUCentral1}
+var DMSEnterpriseProxyAccessSupportRegions = []Region{Hangzhou}
+var ADBResourceGroupSupportRegions = []Region{Hangzhou}
+var CENTransitRouterMulticastDomainPeerMemberSupportRegions = []Region{Hangzhou}
+var CENTransitRouterMulticastDomainMemberSupportRegions = []Region{Hangzhou}
+var CenChildInstanceRouteEntryToAttachmentSupportRegions = []Region{Hangzhou}
+var ServiceCatalogProvisionedProductSupportRegions = []Region{Hangzhou}
+var MaxComputeProjectSupportRegions = []Region{Hangzhou}
+var EbsDedicatedBlockStorageClusterRegions = []Region{HeYuan}
+var WAFV3SupportRegions = []Region{Hangzhou}
+var EfloSupportRegions = []Region{WuLanChaBu, APSouthEast1, Hangzhou}
+var ActiontrailGlobalEventsStorageRegionSupportRegions = []Region{Hangzhou, APSouthEast1}
+var OceanBaseSupportRegions = []Region{Hangzhou}
+var ChatbotSupportRegions = []Region{Shanghai}
+var SENormalPolarDBSupportRegions = []Region{EUWest1, APNorthEast2, APSouthEast2, APSouthEast3, APSouthEast6, APSouthEast7, Huhehaote, Qingdao}
+var SENormalPolarDBEqualTestRegions = []Region{Hangzhou}
+var Cluster3AZPolarDBSupportRegions = []Region{EUCentral1, Huhehaote, Qingdao, ChengDu, APNorthEast2, APSouthEast6, APSouthEast7}
+var GDNPolarDBSupportRegions = []Region{ChengDu}
+var PolarDBCloneFromRdsSupportRegions = []Region{Beijing}
+var VpcVSwitchCidrReservationSupportRegions = []Region{APSouthEast2, Hangzhou}
+var VpcIpv6EgressRuleSupportRegions = []Region{Hangzhou}
+var VpcIpv6InternetBandwidthSupportRegions = []Region{Hangzhou}
+var ComputeNestSupportRegions = []Region{Hangzhou}
+var RedisTariInstanceSupportRegions = []Region{GuangZhou}
+var PolarDBNewBackupPolicySupportRegions = []Region{Hangzhou, Shanghai, Beijing, Qingdao, Shenzhen, Hongkong, USWest1, USEast1}
+var EipAddressZoneSupportRegions = []Region{APSouthEast2}
+var VpcDhcpOptionsSetSupportRegions = []Region{Hangzhou}
+var FCV2FunctionSupportRegions = []Region{APSouthEast1, EUCentral1}
+var VPCGatewayEndpointSupportRegions = []Region{Hangzhou}
+var CDDCSupportRegions = []Region{Hangzhou}
+var EventBridgeConnectionSupportRegions = []Region{ChengDu, Huhehaote}
+var KmsInstanceSupportRegions = []Region{Hangzhou}
+var KmsInstanceIntlSupportRegions = []Region{APSouthEast1}
+var SlsTestRegions = []Region{EUWest1}
+var ServiceMeshStandardUnsupportedRegions = []Region{EUCentral1, APSouthEast1, USEast1, USWest1}
+var DRDSPolarDbxSupportRegions = []Region{Hangzhou}
+var VPCRouteTableAttachmentSupportRegions = []Region{Hangzhou}
+var AckOneSupportRegions = []Region{Hangzhou, Hongkong}
+var RocketMQSupportRegions = []Region{Hangzhou}
+var EcsNetworkInterfaceIpPrefixSupportRegions = []Region{Hangzhou}
+var PrivateLinkSupportRegions = []Region{Hangzhou}
+var SlbPrivateNetSupportRegions = []Region{EUWest1}
+var HologramSupportRegions = []Region{Hangzhou}
+var HologramSharedSupportRegions = []Region{Shanghai}
+var KvStoreSupportRegions = []Region{Hangzhou}
+var SLSLiteSupportRegions = []Region{Hangzhou}
+var ARMSSyncTaskSupportRegions = []Region{Hangzhou}
+var EbsEnterpriseSnapshotPolicySupportRegions = []Region{Hangzhou}
+var VPNSupportRegions = []Region{Huhehaote}
+var VPNSingleConnectRegions = []Region{MEEast1}
+var DdosBgpRegions = []Region{Beijing}
+var EcsDedicatedHostRegions = []Region{Hangzhou}
+var NasExtremeTypeRegions = []Region{Hangzhou}
+var EfloExperimentPlanTemplateSupportRegions = []Region{WuLanChaBu, HeYuan}

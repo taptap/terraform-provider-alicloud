@@ -7,15 +7,28 @@ description: |-
   Provides a OOS Execution resource.
 ---
 
-# alicloud\_oos\_execution
+# alicloud_oos_execution
 
 Provides a OOS Execution resource. For information about Alicloud OOS Execution and how to use it, see [What is Resource Alicloud OOS Execution](https://www.alibabacloud.com/help/doc-detail/120771.htm).
 
--> **NOTE:** Available in 1.93.0+.
+-> **NOTE:** Available since v1.93.0.
+
+-> **NOTE:** For executions launched by a trigger task (e.g. `ACS::TimerTrigger`, `ACS::EventTrigger` or `ACS::AlarmTrigger`), the parent execution stays in `Waiting` until the trigger end date and only reaches `Success` at that time. Terraform completes the creation as soon as such an execution reaches `Waiting` or `Running` instead of waiting for a terminal state, and destroying it cancels and removes the waiting execution with force.
 
 ## Example Usage
 
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_oos_execution&exampleId=7c3adee2-729b-7836-bbe5-2f760e0a3f3481523941&activeTab=example&spm=docs.r.oos_execution.0.7c3adee272&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
+
 ```terraform
+resource "random_integer" "default" {
+  min = 10000
+  max = 99999
+}
+
 resource "alicloud_oos_template" "default" {
   content       = <<EOF
   {
@@ -41,8 +54,8 @@ resource "alicloud_oos_template" "default" {
       }]
   }
   EOF
-  template_name = "test-name"
-  version_name  = "test"
+  template_name = "tf-example-name-${random_integer.default.result}"
+  version_name  = "example"
   tags = {
     "Created" = "TF",
     "For"     = "acceptance Test"
@@ -53,49 +66,55 @@ resource "alicloud_oos_execution" "example" {
   template_name = alicloud_oos_template.default.template_name
   description   = "From TF Test"
   parameters    = <<EOF
-				{"Status":"Running"}
-		  	EOF
+    {"Status":"Running"}
+     EOF
+  tags = {
+    "Created" = "TF",
+    "For"     = "execution Test"
+  }
 }
 ```
+
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_oos_execution&spm=docs.r.oos_execution.example&intl_lang=EN_US)
 
 ## Argument Reference
 
 The following arguments are supported:
 
-* `description` - (Optional, ForceNew) The description of OOS Execution.
-* `loop_mode` - (Optional, ForceNew) The loop mode of OOS Execution.
-* `mode` - (Optional, ForceNew) The mode of OOS Execution. Valid: `Automatic`, `Debug`. Default to `Automatic`.
-* `parameters` - (Optional, ForceNew) The parameters required by the template. Default to `{}`.
-* `parent_execution_id` - (Optional, ForceNew) The id of parent execution.
-* `safety_check` - (Optional, ForceNew) The mode of safety check.
-* `template_name` - (Required, ForceNew) The name of execution template.
-* `template_version` - (Optional, ForceNew) The version of execution template.
-* `template_content` - (Optional, ForceNew, Available in v1.114.0+) The content of template. When the user selects an existing template to create and execute a task, it is not necessary to pass in this field.
-                    
+* `description` - (Optional, ForceNew, String) The description of OOS Execution.
+* `loop_mode` - (Optional, ForceNew, String) The loop mode of OOS Execution.
+* `mode` - (Optional, ForceNew, String) The mode of OOS Execution. Valid: `Automatic`, `Debug`. Default to `Automatic`. Valid values: `Automatic`, `Debug`.
+* `parameters` - (Optional, ForceNew, String) The parameters required by the template. Default to `{}`.
+* `parent_execution_id` - (Optional, ForceNew, String) The id of parent execution.
+* `safety_check` - (Optional, ForceNew, Computed, String) The mode of safety check. If not specified, the mode returned by the server is used.
+* `template_name` - (Required, ForceNew, String) The name of execution template.
+* `template_version` - (Optional, ForceNew, Computed, String) The version of execution template.
+* `template_content` - (Optional, ForceNew, String, Available in v1.114.0+) The content of template. When the user selects an existing template to create and execute a task, it is not necessary to pass in this field.
+* `tags` - (Optional, ForceNew, Map, Available since v1.284.0) A mapping of tags to assign to the resource.
+
 ## Attributes Reference
 
 The following attributes are exported:
 
 * `id` - The id of OOS Execution.
-* `counters` - The counters of OOS Execution.
-* `create_date` - The time when the execution was created.
-* `end_date` - The time when the execution was ended.
-* `executed_by` - The user who execute the template.
-* `is_parent` - Whether to include subtasks.
-* `outputs` - The outputs of OOS Execution.
-* `ram_role` - The role that executes the current template.
-* `start_date` - The time when the execution was started.
-* `status` - The status of OOS Execution.
-* `status_message` - The message of status.
-* `template_id` - The id of template.
-* `update_date` - The time when the execution was updated.
+* `counters` - (String) The counters of OOS Execution.
+* `create_date` - (String) The time when the execution was created.
+* `end_date` - (String) The time when the execution was ended.
+* `executed_by` - (String) The user who execute the template.
+* `is_parent` - (Bool) Whether to include subtasks.
+* `outputs` - (String) The outputs of OOS Execution.
+* `ram_role` - (String) The role that executes the current template.
+* `start_date` - (String) The time when the execution was started.
+* `status` - (String) The status of OOS Execution.
+* `status_message` - (String) The message of status.
+* `template_id` - (String) The id of template.
+* `update_date` - (String) The time when the execution was updated.
 
-### Timeouts
+## Timeouts
 
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
 
-The `timeouts` block allows you to specify [timeouts](https://www.terraform.io/docs/configuration-0-11/resources.html#timeouts) for certain actions:
-
-* `create` - (Defaults to 11 mins) Used when creating the alicloud_oos_execution.
+* `create` - (Defaults to 11 mins) Used when creating the `alicloud_oos_execution`.
 
 ## Import
 

@@ -2,18 +2,17 @@
 subcategory: "Application Load Balancer (ALB)"
 layout: "alicloud"
 page_title: "Alicloud: alicloud_alb_listener_acl_attachment"
-sidebar_current: "docs-alicloud-resource-alb-listener-acl-attachment"
 description: |-
-  Provides a Alicloud Application Load Balancer (ALB) Listener Acl Attachment resource.
+  Provides a Alicloud ALB Listener Acl Attachment resource.
 ---
 
-# alicloud\_alb\_listener\_acl\_attachment"
+# alicloud_alb_listener_acl_attachment
 
-Provides a Application Load Balancer (ALB) Listener Acl Attachment resource.
+Provides a ALB Listener Acl Attachment resource. Associating ACL to listening.
 
-For information about Application Load Balancer (ALB) Listener Acl Attachment and how to use it, see [What is Listener Acl Attachment](https://www.alibabacloud.com/help/en/server-load-balancer/latest/associateaclswithlistener).
+For information about ALB Listener Acl Attachment and how to use it, see [What is Listener Acl Attachment](https://www.alibabacloud.com/help/en/slb/application-load-balancer/developer-reference/api-alb-2020-06-16-associateaclswithlistener).
 
--> **NOTE:** Available in v1.163.0+.
+-> **NOTE:** Available since v1.163.0.
 
 -> **NOTE:** You can associate at most three ACLs with a listener.
 
@@ -23,38 +22,41 @@ For information about Application Load Balancer (ALB) Listener Acl Attachment an
 
 Basic Usage
 
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_alb_listener_acl_attachment&exampleId=28556ad5-12e6-6a59-66dc-d8b256c8abb6570ea7f5&activeTab=example&spm=docs.r.alb_listener_acl_attachment.0.28556ad512&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
+
 ```terraform
+provider "alicloud" {
+  region = "cn-shanghai"
+}
+
+variable "name" {
+  default = "tf_example"
+}
+data "alicloud_alb_zones" "default" {}
 data "alicloud_resource_manager_resource_groups" "default" {}
 
-resource "alicloud_alb_acl" "default" {
-  acl_name          = "example_value"
-  resource_group_id = data.alicloud_resource_manager_resource_groups.default.groups.0.id
-  acl_entries {
-    description = "description"
-    entry       = "10.0.0.0/24"
-  }
+resource "alicloud_vpc" "default" {
+  vpc_name   = var.name
+  cidr_block = "10.4.0.0/16"
 }
 
-data "alicloud_alb_zones" "default" {}
-
-data "alicloud_vpcs" "default" {
-  name_regex = "default-NODELETING"
-}
-data "alicloud_vswitches" "default_1" {
-  vpc_id  = data.alicloud_vpcs.default.ids.0
-  zone_id = data.alicloud_alb_zones.default.zones.0.id
-}
-
-data "alicloud_vswitches" "default_2" {
-  vpc_id  = data.alicloud_vpcs.default.ids.0
-  zone_id = data.alicloud_alb_zones.default.zones.1.id
+resource "alicloud_vswitch" "default" {
+  count        = 2
+  vpc_id       = alicloud_vpc.default.id
+  cidr_block   = format("10.4.%d.0/24", count.index + 1)
+  zone_id      = data.alicloud_alb_zones.default.zones[count.index + 3].id
+  vswitch_name = format("${var.name}_%d", count.index + 1)
 }
 
 resource "alicloud_alb_load_balancer" "default" {
-  vpc_id                 = data.alicloud_vpcs.default.ids.0
+  vpc_id                 = alicloud_vpc.default.id
   address_type           = "Internet"
   address_allocated_mode = "Fixed"
-  load_balancer_name     = "example_value"
+  load_balancer_name     = var.name
   load_balancer_edition  = "Standard"
   resource_group_id      = data.alicloud_resource_manager_resource_groups.default.groups.0.id
   load_balancer_billing_config {
@@ -64,22 +66,19 @@ resource "alicloud_alb_load_balancer" "default" {
     Created = "TF"
   }
   zone_mappings {
-    vswitch_id = data.alicloud_vswitches.default_1.ids[0]
-    zone_id    = data.alicloud_alb_zones.default.zones.0.id
+    vswitch_id = alicloud_vswitch.default.0.id
+    zone_id    = alicloud_vswitch.default.0.zone_id
   }
   zone_mappings {
-    vswitch_id = data.alicloud_vswitches.default_2.ids[0]
-    zone_id    = data.alicloud_alb_zones.default.zones.1.id
-  }
-  modification_protection_config {
-    status = "NonProtection"
+    vswitch_id = alicloud_vswitch.default.1.id
+    zone_id    = alicloud_vswitch.default.1.zone_id
   }
 }
 
 resource "alicloud_alb_server_group" "default" {
   protocol          = "HTTP"
-  vpc_id            = data.alicloud_vpcs.default.vpcs.0.id
-  server_group_name = "example_value"
+  vpc_id            = alicloud_vpc.default.id
+  server_group_name = var.name
   resource_group_id = data.alicloud_resource_manager_resource_groups.default.groups.0.id
   health_check_config {
     health_check_enabled = "false"
@@ -96,7 +95,7 @@ resource "alicloud_alb_listener" "default" {
   load_balancer_id     = alicloud_alb_load_balancer.default.id
   listener_protocol    = "HTTP"
   listener_port        = 80
-  listener_description = "example_value"
+  listener_description = var.name
   default_actions {
     type = "ForwardGroup"
     forward_group_config {
@@ -107,6 +106,17 @@ resource "alicloud_alb_listener" "default" {
   }
 }
 
+resource "alicloud_alb_acl" "default" {
+  acl_name          = var.name
+  resource_group_id = data.alicloud_resource_manager_resource_groups.default.groups.0.id
+}
+
+resource "alicloud_alb_acl_entry_attachment" "default" {
+  acl_id      = alicloud_alb_acl.default.id
+  entry       = "10.0.0.0/24"
+  description = var.name
+}
+
 resource "alicloud_alb_listener_acl_attachment" "default" {
   acl_id      = alicloud_alb_acl.default.id
   listener_id = alicloud_alb_listener.default.id
@@ -114,34 +124,35 @@ resource "alicloud_alb_listener_acl_attachment" "default" {
 }
 ```
 
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_alb_listener_acl_attachment&spm=docs.r.alb_listener_acl_attachment.example&intl_lang=EN_US)
+
 ## Argument Reference
 
 The following arguments are supported:
 
-* `acl_id` - (Required, ForceNew) The ID of the Acl.
-* `listener_id` - (Required, ForceNew) The ID of the ALB listener.
-* `acl_type` - (Required, ForceNew) The type of the ACL. Valid values: 
-  - White: a whitelist. Only requests from the IP addresses or CIDR blocks in the ACL are forwarded. The whitelist applies to scenarios in which you want to allow only specific IP addresses to access an application. Risks may arise if you specify an ACL as a whitelist. After a whitelist is configured, only IP addresses in the whitelist can access the Application Load Balancer (ALB) listener. If you enable a whitelist but the whitelist does not contain an IP address, the listener forwards all requests. 
-  - Black: a blacklist. All requests from the IP addresses or CIDR blocks in the ACL are blocked. The blacklist applies to scenarios in which you want to block access from specific IP addresses to an application. If you enable a blacklist but the blacklist does not contain an IP address, the listener forwards all requests.
+* `acl_id` - (Required, ForceNew, String) The ID list of the access policy group bound by the listener.
+* `acl_type` - (Required, ForceNew, String) Access control type:
+  - `White`: only requests from IP addresses or address segments in the selected access control list are forwarded. The whitelist applies to scenarios where only specific IP addresses are allowed to access. There are certain business risks in setting up a whitelist. Once the whitelist is set, only the IP addresses in the whitelist can access the load balancer listener. If whitelist access is enabled but no IP addresses are added to the access policy group, the server load balancer listener forwards all requests.
+  - `Black`: All requests from IP addresses or address segments in the selected access control list are not forwarded. Blacklists are applicable to scenarios where only certain IP addresses are restricted. If blacklist access is enabled and no IP is added to the access policy group, the server load balancer listener forwards all requests.
+* `listener_id` - (Required, ForceNew, String) Listener instance ID.
 
 ## Attributes Reference
 
 The following attributes are exported:
 
-* `id` - The resource ID of Listener Acl Attachment. The value formats as `<listener_id>:<acl_id>`.
-* `status` - The status of the Listener Acl Attachment.
+* `id` - The ID of the resource supplied above.The value is formulated as `<listener_id>:<acl_id>`.
+* `status` - (String) Listener Status.
 
+## Timeouts
 
-### Timeouts
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
 
-The `timeouts` block allows you to specify [timeouts](https://www.terraform.io/docs/configuration-0-11/resources.html#timeouts) for certain actions:
-
-* `create` - (Defaults to 2 mins) Used when create the Listener Acl Attachment.
-* `delete` - (Defaults to 2 mins) Used when delete the Listener Acl Attachment.
+* `create` - (Defaults to 5 mins) Used when create the Listener Acl Attachment.
+* `delete` - (Defaults to 5 mins) Used when delete the Listener Acl Attachment.
 
 ## Import
 
-Application Load Balancer (ALB) Listener Acl Attachment can be imported using the id, e.g.
+ALB Listener Acl Attachment can be imported using the id, which consists of listener_id and acl_id, e.g.
 
 ```shell
 $ terraform import alicloud_alb_listener_acl_attachment.example <listener_id>:<acl_id>

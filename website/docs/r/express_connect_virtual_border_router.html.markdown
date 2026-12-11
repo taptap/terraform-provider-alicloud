@@ -2,84 +2,122 @@
 subcategory: "Express Connect"
 layout: "alicloud"
 page_title: "Alicloud: alicloud_express_connect_virtual_border_router"
-sidebar_current: "docs-alicloud-resource-express-connect-virtual-border-router"
 description: |-
   Provides a Alicloud Express Connect Virtual Border Router resource.
 ---
 
-# alicloud\_express\_connect\_virtual\_border\_router
+# alicloud_express_connect_virtual_border_router
 
 Provides a Express Connect Virtual Border Router resource.
 
+VBR VBR instance.
+
 For information about Express Connect Virtual Border Router and how to use it, see [What is Virtual Border Router](https://www.alibabacloud.com/help/en/doc-detail/44854.htm).
 
--> **NOTE:** Available in v1.134.0+.
+-> **NOTE:** Available since v1.134.0.
 
 ## Example Usage
 
 Basic Usage
 
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_express_connect_virtual_border_router&exampleId=e6984bc3-db13-9358-4558-c8dce334f40239f9494f&activeTab=example&spm=docs.r.express_connect_virtual_border_router.0.e6984bc3db&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
+
 ```terraform
-data "alicloud_express_connect_physical_connections" "nameRegex" {
-  name_regex = "^my-PhysicalConnection"
+provider "alicloud" {
+  region = "cn-hangzhou"
 }
 
-resource "alicloud_express_connect_virtual_border_router" "example" {
+variable "name" {
+  default = "terraform-example"
+}
+
+data "alicloud_express_connect_physical_connections" "default" {
+  name_regex = "^preserved-NODELETING"
+}
+
+resource "random_integer" "default" {
+  min = 1
+  max = 2999
+}
+
+resource "alicloud_express_connect_virtual_border_router" "default" {
   local_gateway_ip           = "10.0.0.1"
   peer_gateway_ip            = "10.0.0.2"
   peering_subnet_mask        = "255.255.255.252"
-  physical_connection_id     = data.alicloud_express_connect_physical_connections.nameRegex.connections.0.id
-  virtual_border_router_name = "example_value"
-  vlan_id                    = 1
+  physical_connection_id     = data.alicloud_express_connect_physical_connections.default.connections.0.id
+  virtual_border_router_name = var.name
+  vlan_id                    = random_integer.default.id
   min_rx_interval            = 1000
   min_tx_interval            = 1000
   detect_multiplier          = 10
 }
-
 ```
+
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_express_connect_virtual_border_router&spm=docs.r.express_connect_virtual_border_router.example&intl_lang=EN_US)
 
 ## Argument Reference
 
 The following arguments are supported:
 
-* `associated_physical_connections` - (Optional) The associated physical connections.
-* `bandwidth` - (Optional) The bandwidth.
-* `circuit_code` - (Optional) Operators for physical connection circuit provided coding.
-* `description` - (Optional) The description of VBR. Length is from 2 to 256 characters, must start with a letter or the Chinese at the beginning, but not at the http:// Or https:// at the beginning.
-* `detect_multiplier` - (Optional, Computed) Detection time multiplier that recipient allows the sender to send a message of the maximum allowable connections for the number of packets, used to detect whether the link normal. Value: 3~10.
-* `enable_ipv6` - (Optional, Computed) Whether to Enable IPv6. Valid values: `false`, `true`.
-* `local_gateway_ip` - (Required) Alibaba Cloud-Connected IPv4 address.
-* `local_ipv6_gateway_ip` - (Optional) Alibaba Cloud-Connected IPv6 Address.
-* `min_rx_interval` - (Optional, Computed) Configure BFD packet reception interval of values include: 200~1000, unit: ms.
-* `min_tx_interval` - (Optional, Computed) Configure BFD packet transmission interval maximum value: 200~1000, unit: ms.
-* `peer_gateway_ip` - (Required) The Client-Side Interconnection IPv4 Address.
-* `peer_ipv6_gateway_ip` - (Optional) The Client-Side Interconnection IPv6 Address.
-* `peering_ipv6_subnet_mask` - (Optional) Alibaba Cloud-Connected IPv6 with Client-Side Interconnection IPv6 of Subnet Mask.
-* `peering_subnet_mask` - (Required) Alibaba Cloud-Connected IPv4 and Client-Side Interconnection IPv4 of Subnet Mask.
-* `physical_connection_id` - (Required, ForceNew) The ID of the Physical Connection to Which the ID.
-* `status` - (Optional, Computed) The instance state. Valid values: `active`, `deleting`, `recovering`, `terminated`, `terminating`, `unconfirmed`.
-* `vbr_owner_id` - (Optional) The vbr owner id.
-* `virtual_border_router_name` - (Optional) The name of VBR. Length is from 2 to 128 characters, must start with a letter or the Chinese at the beginning can contain numbers, the underscore character (_) and dash (-). But do not start with http:// or https:// at the beginning.
-* `vlan_id` - (Required) The VLAN ID of the VBR. Value range: 0~2999.
-* `include_cross_account_vbr` - (Optional, Available in 1.191.0+) Whether cross account border routers are included. Valid values: `false`, `true`. Default: `true`. 
+* `bandwidth` - (Optional, Computed, Int) The bandwidth of the VBR instance. Unit: Mbps.
+  - When creating a VBR instance for an exclusive leased line, the values are `50`, `100`, `200`, `300`, `400`, `500`, `1000`, `2048`, `5120`, `8192`, `10240`, `20480`, `40960`, `50120`, `61440`, and `102400`.
+  - When creating a VBR instance for a shared line, you do not need to configure it. The bandwidth of the VBR is the bandwidth set when creating a shared physical line.
+
+* `circuit_code` - (Optional, String) The circuit code provided by the operator for the physical connection.
+* `description` - (Optional, String) The description information of the VBR.
+* `detect_multiplier` - (Optional, Computed, Int) Multiple of detection time.
+That is, the maximum number of connection packet losses allowed by the receiver to send messages, which is used to detect whether the link is normal.
+Valid values: `3` to `10`.
+* `enable_ipv6` - (Optional, Bool) Whether IPv6 is enabled.
+  - `true`: on.
+  - `false`: closed.
+* `local_gateway_ip` - (Required, String) The IPv4 address on the Alibaba Cloud side of the VBR instance.
+* `local_ipv6_gateway_ip` - (Optional, String) The IPv6 address on the Alibaba Cloud side of the VBR instance.
+* `min_rx_interval` - (Optional, Computed, Int) Configure the receiving interval of BFD packets. Values: **200 to 1000**, in ms.
+* `min_tx_interval` - (Optional, Computed, Int) Configure the sending interval of BFD packets. Value: **200~1000**, unit: ms.
+* `mtu` - (Optional, Computed, Int, Available since v1.263.0) Maximum transmission unit
+* `peer_gateway_ip` - (Required, String) The IPv4 address of the client side of the VBR instance.
+* `peer_ipv6_gateway_ip` - (Optional, String) The IPv6 address of the client side of the VBR instance.
+* `peering_ipv6_subnet_mask` - (Optional, String) The subnet masks of the Alibaba Cloud-side IPv6 and the customer-side IPv6 of The VBR instance.
+* `peering_subnet_mask` - (Required, String) The subnet masks of the Alibaba Cloud-side IPv4 and the customer-side IPv4 of The VBR instance.
+* `physical_connection_id` - (Required, ForceNew, String) The ID of the physical connection to which the VBR belongs.
+* `resource_group_id` - (Optional, Computed, String, Available since v1.263.0) The ID of the resource group
+* `sitelink_enable` - (Optional, Bool, Available since v1.263.0) Whether to allow inter-IDC communication
+* `status` - (Optional, Computed, String) Status of the VBR
+* `tags` - (Optional, Map, Available since v1.263.0) The tag of the resource
+* `vbr_owner_id` - (Optional, String) The account ID of the VBR instance owner.
+The default value is the logon Alibaba Cloud account ID.
+
+-> **NOTE:** This parameter is immutable. Changing it after creation has no effect.
+
+* `virtual_border_router_name` - (Optional, String) The name of the VBR instance.
+* `vlan_id` - (Required, Int) The VLAN ID of the VBR instance. Valid values: `0` to `2999`.
+* `associated_physical_connections` - (Deprecated since v1.263.0, String) Field `associated_physical_connections` has been deprecated from provider version 1.263.0. Please use the resource `alicloud_express_connect_vbr_pconn_association` instead.
 
 ## Attributes Reference
 
 The following attributes are exported:
 
-* `id` - The resource ID in terraform of Virtual Border Router.
-* `route_table_id` - (Available in v1.166.0+) The Route Table ID Of the Virtual Border Router.
+* `id` - The ID of the resource supplied above.
+* `create_time` - (String, Available since v1.263.0) The creation time of the VBR.
+* `route_table_id` - (String, Available since v1.263.0) The ID of the route table of the VBR.
 
-### Timeouts
+## Timeouts
 
-The `timeouts` block allows you to specify [timeouts](https://www.terraform.io/docs/configuration-0-11/resources.html#timeouts) for certain actions:
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
 
-* `update` - (Defaults to 2 mins) Used when update the Virtual Border Router.
+* `create` - (Defaults to 5 mins) Used when create the Virtual Border Router.
+* `delete` - (Defaults to 5 mins) Used when delete the Virtual Border Router.
+* `update` - (Defaults to 5 mins) Used when update the Virtual Border Router.
 
 ## Import
 
 Express Connect Virtual Border Router can be imported using the id, e.g.
 
 ```shell
-$ terraform import alicloud_express_connect_virtual_border_router.example <id>
+$ terraform import alicloud_express_connect_virtual_border_router.example <vbr_id>
 ```

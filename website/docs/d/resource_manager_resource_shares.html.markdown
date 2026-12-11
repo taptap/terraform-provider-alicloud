@@ -7,11 +7,11 @@ description: |-
   Provides a list of Resource Manager Resource Shares to the user.
 ---
 
-# alicloud\_resource\_manager\_resource\_shares
+# alicloud_resource_manager_resource_shares
 
 This data source provides the Resource Manager Resource Shares of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.111.0+.
+-> **NOTE:** Available since v1.111.0.
 
 ## Example Usage
 
@@ -33,21 +33,28 @@ output "first_resource_manager_resource_share_id" {
 
 The following arguments are supported:
 
-* `ids` - (Optional, ForceNew, Computed)  A list of Resource Share IDs.
-* `name_regex` - (Optional, ForceNew) A regex string to filter results by Resource Share name.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
-* `resource_share_name` - (Optional, ForceNew) The name of resource share.
-* `resource_share_owner` - (Required, ForceNew) The owner of resource share, Valid values: `Self` and `OtherAccounts`.
-* `status` - (Optional, ForceNew) The status of resource share. Valid values: `Active`,`Deleted` and `Deleting`.
+* `ids` - (Optional, Computed, List)  A list of Resource Share IDs.
+* `name_regex` - (Optional, String) A regex string to filter results by Resource Share name.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
+* `resource_share_name` - (Optional, String) The name of resource share.
+* `resource_share_owner` - (Required, String) The owner of resource share, Valid values: `Self` and `OtherAccounts`.
+* `status` - (Optional, String) The status of resource share. Valid values: `Active`,`Deleted` and `Deleting`.
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `names` - A list of Resource Share names.
-* `shares` - A list of Resource Manager Resource Shares. Each element contains the following attributes:
-	* `id` - The ID of the Resource Share.
-	* `resource_share_id` - The ID of the resource share.
-	* `resource_share_name` - The name of resource share.
-	* `resource_share_owner` - The owner of resource share.
-	* `status` - The status of resource share.
+* `names` - (List) A list of Resource Share names.
+* `shares` - A list of Resource Manager Resource Shares.
+
+---
+
+### `shares`
+
+The shares supports the following attributes:
+
+* `id` - (String) The ID of the Resource Share.
+* `resource_share_id` - (String) The ID of the resource share.
+* `resource_share_name` - (String) The name of resource share.
+* `resource_share_owner` - (String) The owner of resource share.
+* `status` - (String) The status of resource share.

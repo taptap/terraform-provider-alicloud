@@ -7,11 +7,11 @@ description: |-
   Provides a list of Vpc Ipv6 Internet Bandwidths to the user.
 ---
 
-# alicloud\_vpc\_ipv6\_internet\_bandwidths
+# alicloud_vpc_ipv6_internet_bandwidths
 
 This data source provides the Vpc Ipv6 Internet Bandwidths of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.143.0+.
+-> **NOTE:** Available since v1.143.0+.
 
 ## Example Usage
 
@@ -51,23 +51,29 @@ output "vpc_ipv6_internet_bandwidth_id_4" {
 
 The following arguments are supported:
 
-* `ipv6_internet_bandwidth_id` - (Optional, ForceNew) The ID of the Ipv6 Internet Bandwidth.
-* `ipv6_address_id` - (Optional, ForceNew) The ID of the IPv6 address.
-* `ids` - (Optional, ForceNew, Computed)  A list of Ipv6 Internet Bandwidth IDs.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
-* `status` - (Optional, ForceNew) The status of the resource. Valid values: `Normal`, `FinancialLocked` and `SecurityLocked`.
+* `ipv6_internet_bandwidth_id` - (Optional, String) The ID of the Ipv6 Internet Bandwidth.
+* `ipv6_address_id` - (Optional, String) The ID of the IPv6 address.
+* `ids` - (Optional, Computed, List)  A list of Ipv6 Internet Bandwidth IDs.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
+* `status` - (Optional, String) The status of the resource. Valid values: `FinacialLocked`, `Normal`, `SecurityLocked`.
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `names` - A list of Ipv6 Internet Bandwidth names.
-* `bandwidths` - A list of Vpc Ipv6 Internet Bandwidths. Each element contains the following attributes:
-	* `bandwidth` - The amount of Internet bandwidth resources of the IPv6 address, Unit: `Mbit/s`.
-	* `id` - The ID of the Ipv6 Internet Bandwidth.
-	* `internet_charge_type` - The metering method of the Internet bandwidth resources of the IPv6 gateway.
-	* `ipv6_address_id` - The ID of the IPv6 address.
-	* `ipv6_gateway_id` - The ID of the IPv6 gateway.
-	* `ipv6_internet_bandwidth_id` - The ID of the Ipv6 Internet Bandwidth.
-	* `payment_type` - The payment type of the resource.
-	* `status` -  The status of the resource. Valid values: `Normal`, `FinancialLocked` and `SecurityLocked`.
+* `bandwidths` - A list of Vpc Ipv6 Internet Bandwidths.
+
+---
+
+### `bandwidths`
+
+The bandwidths supports the following attributes:
+
+* `bandwidth` - (Int) The amount of Internet bandwidth resources of the IPv6 address, Unit: `Mbit/s`.
+* `id` - (String) The ID of the Ipv6 Internet Bandwidth.
+* `internet_charge_type` - (String) The metering method of the Internet bandwidth resources of the IPv6 gateway.
+* `ipv6_address_id` - (String) The ID of the IPv6 address.
+* `ipv6_gateway_id` - (String) The ID of the IPv6 gateway.
+* `ipv6_internet_bandwidth_id` - (String) The ID of the Ipv6 Internet Bandwidth.
+* `payment_type` - (String) The payment type of the resource.
+* `status` -  (String) The status of the resource. Valid values: `Normal`, `FinancialLocked` and `SecurityLocked`.

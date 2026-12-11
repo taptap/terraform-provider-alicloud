@@ -1,5 +1,5 @@
 ---
-subcategory: "RocketMQ"
+subcategory: "RocketMQ (Ons)"
 layout: "alicloud"
 page_title: "Alicloud: alicloud_ons_topics"
 sidebar_current: "docs-alicloud-datasource-ons-topics"
@@ -7,11 +7,11 @@ description: |-
     Provides a list of ons topics available to the user.
 ---
 
-# alicloud\_ons\_topics
+# alicloud_ons_topics
 
 This data source provides a list of ONS Topics in an Alibaba Cloud account according to the specified filters.
 
--> **NOTE:** Available in 1.53.0+
+-> **NOTE:** Available since v1.53.0.
 
 ## Example Usage
 
@@ -51,28 +51,35 @@ output "first_topic_name" {
 
 The following arguments are supported:
 
-* `instance_id` - (Required) ID of the ONS Instance that owns the topics.
-* `ids` - (Optional, Available in v1.97.0+)  A list of topic IDs to filter results.
-* `name_regex` - (Optional) A regex string to filter results by the topic name. 
-* `tags` - (Optional, Available in v1.97.0+) A map of tags assigned to the Ons instance.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
-
+* `instance_id` - (Required, String) ID of the ONS Instance that owns the topics.
+* `ids` - (Optional, Computed, List, Available in v1.97.0+)  A list of topic IDs to filter results.
+* `name_regex` - (Optional, String) A regex string to filter results by the topic name.
+* `tags` - (Optional, Map, Available in v1.97.0+) A map of tags assigned to the Ons instance.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
+* `enable_details` - (Optional, Bool, Available in v1.97.0+) Default to `false`. Set it to true can output more details.
 
 ## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `names` - A list of topic names.
-* `topics` - A list of topics. Each element contains the following attributes:
-  * `id` - The id of the topic.
-  * `topic` - The name of the topic.
-  * `topic_name` - The name of the topic.
-  * `owner` - The ID of the topic owner, which is the Alibaba Cloud UID.
-  * `relation` - The relation ID. Read [Fields in PublishInfoDo](https://www.alibabacloud.com/help/doc-detail/29590.html) for further details.
-  * `relation_name` - The name of the relation, for example, owner, publishable, subscribable, and publishable and subscribable.
-  * `message_type` - The type of the message. Read [Fields in PublishInfoDo](https://www.alibabacloud.com/help/doc-detail/29590.html) for further details.
-  * `independent_naming` - Indicates whether namespaces are available. Read [Fields in PublishInfoDo](https://www.alibabacloud.com/help/doc-detail/29590.html) for further details.
-  * `create_time` - Time of creation.
-  * `remark` - Remark of the topic.
-  * `tags` - A map of tags assigned to the Ons instance.
-  * `perm` - This attribute is used to set the read-write mode for the topic.
+* `names` - (List) A list of topic names.
+* `topics` - A list of topics.
+
+---
+
+### `topics`
+
+The topics supports the following attributes:
+
+* `id` - (String) The id of the topic.
+* `topic` - (String) The name of the topic.
+* `topic_name` - (String) The name of the topic.
+* `owner` - (String) The ID of the topic owner, which is the Alibaba Cloud UID.
+* `relation` - (Int) The relation ID. Read [Fields in PublishInfoDo](https://www.alibabacloud.com/help/doc-detail/29590.html) for further details.
+* `relation_name` - (String) The name of the relation, for example, owner, publishable, subscribable, and publishable and subscribable.
+* `message_type` - (Int) The type of the message. Read [Fields in PublishInfoDo](https://www.alibabacloud.com/help/doc-detail/29590.html) for further details.
+* `independent_naming` - (Bool) Indicates whether namespaces are available. Read [Fields in PublishInfoDo](https://www.alibabacloud.com/help/doc-detail/29590.html) for further details.
+* `instance_id` - (String) ID of the ONS Instance that owns the topic.
+* `remark` - (String) Remark of the topic.
+* `tags` - (Map) A map of tags assigned to the Ons instance.
+* `perm` - (Int) This attribute is used to set the read-write mode for the topic.

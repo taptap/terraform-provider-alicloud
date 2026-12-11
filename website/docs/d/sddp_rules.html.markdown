@@ -7,11 +7,11 @@ description: |-
   Provides a list of Sddp Rules to the user.
 ---
 
-# alicloud\_sddp\_rules
+# alicloud_sddp_rules
 
 This data source provides the Sddp Rules of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.132.0+.
+-> **NOTE:** Available since v1.132.0.
 
 ## Example Usage
 
@@ -38,62 +38,67 @@ output "sddp_rule_id" {
 
 The following arguments are supported:
 
-* `category` - (Optional, ForceNew) Sensitive Data Identification Rules for the Type of. Valid values:
-  * `0`: Keyword. 
+* `category` - (Optional, Int) Sensitive Data Identification Rules for the Type of. Valid values:
+  * `0`: Keyword.
   * `2`: Regular expression.
-* `content_category` - (Optional, ForceNew) The Content Classification.
-* `custom_type` - (Optional, ForceNew)  Sensitive Data Identification Rules of Type. Valid values: 
+* `content_category` - (Optional, String) The Content Classification.
+* `custom_type` - (Optional, Int)  Sensitive Data Identification Rules of Type. Valid values:
   * `0`: the Built-in.
   * `1`: The User-Defined.
-* `ids` - (Optional, ForceNew, Computed)  A list of Rule IDs.
-* `lang` - (Optional, ForceNew) The Request and Receive the Language of the Message Type. Valid values: 
-  * `zh`: Chinese.
-  * `en`: English.
-* `name` - (Optional, ForceNew) The name of rule.
-* `name_regex` - (Optional, ForceNew) A regex string to filter results by Rule name.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
-* `product_id` - (Optional, ForceNew) Product ID. Valid values:
+* `enable_details` - (Optional, Bool) Default to `false`. Set it to `true` can output more details about resource attributes.
+* `ids` - (Optional, Computed, List)  A list of Rule IDs.
+* `name` - (Optional, String) The name of rule.
+* `name_regex` - (Optional, String) A regex string to filter results by Rule name.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
+* `product_id` - (Optional, String) Product ID. Valid values:
   * `1`:MaxCompute.
   * `2`:OSS.
   * `5`:RDS.
-* `risk_level_id` - (Optional) Sensitive Data Identification Rules of Risk Level ID. Valid values:
+* `risk_level_id` - (Optional, String) Sensitive Data Identification Rules of Risk Level ID. Valid values:
   * `2`:S1, Weak Risk Level.
-  * `3`:S2, Medium Risk Level. 
-  * `4`:S3 High Risk Level. 
+  * `3`:S2, Medium Risk Level.
+  * `4`:S3 High Risk Level.
   * `5`:S4, the Highest Risk Level.
-* `rule_type` - (Optional, ForceNew) Rule Type.
-* `status` - (Optional, ForceNew) Sensitive Data Identification Rules Detection State of.
-* `warn_level` - (Optional) The Level of Risk. Valid values:
+* `rule_type` - (Optional, Int) Rule Type.
+* `status` - (Optional, String) Sensitive Data Identification Rules Detection State of. Valid values: `0`, `1`.
+* `warn_level` - (Optional, Int) The Level of Risk. Valid values:
   * `1`: Weak warn Level.
   * `2`: Medium Risk Level.
   * `3`: High Risk Level.
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `names` - A list of Rule names.
-* `rules` - A list of Sddp Rules. Each element contains the following attributes:
-	* `category` - Sensitive Data Identification Rules for the Type of.
-	* `category_name` - Sensitive Data Identification Rules Belongs Type Name.
-	* `content` - Sensitive Data Identification Rules the Content.
-	* `content_category` - The Content Classification.
-	* `create_time` - Sensitive Data Identification Rules the Creation Time of the Number of Milliseconds.
-	* `custom_type` - Sensitive Data Identification Rules of Type. 0: the Built-in 1: The User-Defined.
-	* `description` - Sensitive Data Identification a Description of the Rule Information.
-	* `display_name` - Sensitive Data Identification Rules, Founder of Account Display Name.
-	* `gmt_modified` - Sensitive Data Identification Rules to the Modified Time of the Number of Milliseconds.
-	* `group_id` - Group ID.
-	* `id` - The ID of the Rule.
-	* `login_name` - Sensitive Data Identification Rules, Founder Of Account Login.
-	* `major_key` - The Primary Key.
-	* `product_code` - Product Code.
-	* `product_id` - Product ID.
-	* `risk_level_id` - Sensitive Data Identification Rules of Risk Level ID. Valid values:1:S1, Weak Risk Level. 2:S2, Medium Risk Level. 3:S3 High Risk Level. 4:S4, the Highest Risk Level.
-	* `risk_level_name` - Sensitive Data Identification Rules the Risk Level of. S1: Weak Risk Level S2: Moderate Risk Level S3: High Risk Level S4: the Highest Risk Level.
-	* `rule_id` - The first ID of the resource.
-	* `stat_express` - Triggered the Alarm Conditions.
-	* `status` - Sensitive Data Identification Rules Detection State of.
-	* `target` - The Target.
-	* `user_id` - The User ID.
-	* `warn_level` - The Level of Risk.
+* `names` - (List) A list of Rule names.
+* `rules` - A list of Sddp Rules.
+
+---
+
+### `rules`
+
+The rules supports the following attributes:
+
+* `category` - (Int) Sensitive Data Identification Rules for the Type of.
+* `category_name` - (String) Sensitive Data Identification Rules Belongs Type Name.
+* `content` - (String) Sensitive Data Identification Rules the Content.
+* `content_category` - (String) The Content Classification.
+* `create_time` - (String) Sensitive Data Identification Rules the Creation Time of the Number of Milliseconds.
+* `custom_type` - (Int) Sensitive Data Identification Rules of Type. 0: the Built-in 1: The User-Defined.
+* `description` - (String) Sensitive Data Identification a Description of the Rule Information.
+* `display_name` - (String) Sensitive Data Identification Rules, Founder of Account Display Name.
+* `gmt_modified` - (String) Sensitive Data Identification Rules to the Modified Time of the Number of Milliseconds.
+* `id` - (String) The ID of the Rule.
+* `login_name` - (String) Sensitive Data Identification Rules, Founder Of Account Login.
+* `major_key` - (String) The Primary Key.
+* `name` - (String) The name of rule.
+* `product_code` - (String) Product Code.
+* `product_id` - (String) Product ID.
+* `risk_level_id` - (String) Sensitive Data Identification Rules of Risk Level ID. Valid values: `1` (S1, weak risk level), `2` (S2, medium risk level), `3` (S3, high risk level) and `4` (S4, the highest risk level).
+* `risk_level_name` - (String) Sensitive Data Identification Rules the Risk Level of. S1: Weak Risk Level S2: Moderate Risk Level S3: High Risk Level S4: the Highest Risk Level.
+* `rule_id` - (String) The first ID of the resource.
+* `stat_express` - (String) Triggered the Alarm Conditions.
+* `status` - (Int) Sensitive Data Identification Rules Detection State of.
+* `target` - (String) The Target.
+* `user_id` - (String) The User ID.
+* `warn_level` - (Int) The Level of Risk.

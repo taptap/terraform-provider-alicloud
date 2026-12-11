@@ -7,11 +7,11 @@ description: |-
   Provides a list of Ddoscoo Ports to the user.
 ---
 
-# alicloud\_ddoscoo\_ports
+# alicloud_ddoscoo_ports
 
 This data source provides the Ddoscoo Ports of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.123.0+.
+-> **NOTE:** Available since v1.123.0.
 
 ## Example Usage
 
@@ -32,20 +32,27 @@ output "first_ddoscoo_port_id" {
 
 The following arguments are supported:
 
-* `frontend_port` - (Optional, ForceNew) The forwarding port.
-* `frontend_protocol` - (Optional, ForceNew) The forwarding protocol. Valid values `tcp` and `udp`.
-* `ids` - (Optional, ForceNew, Computed)  A list of Port IDs.
-* `instance_id` - (Required, ForceNew) The Ddoscoo instance ID.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
+* `frontend_port` - (Optional, String) The forwarding port.
+* `frontend_protocol` - (Optional, String) The forwarding protocol. Valid values `tcp` and `udp`.
+* `ids` - (Optional, Computed, List)  A list of Port IDs.
+* `instance_id` - (Required, String) The DdosCoo instance ID.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `ports` - A list of Ddoscoo Ports. Each element contains the following attributes:
-	* `backend_port` - The source station port.
-	* `frontend_port` - The forwarding port.
-    * `frontend_protocol` - The forwarding protocol. 
-    * `instance_id` - The Ddoscoo instance ID.
-	* `id` - The ID of the Port.
-	* `real_servers` - List of source IP addresses.
+* `ports` - A list of DdosCoo Ports.
+
+---
+
+### `ports`
+
+The ports supports the following attributes:
+
+* `backend_port` - (String) The source station port.
+* `frontend_port` - (String) The forwarding port.
+* `frontend_protocol` - (String) The forwarding protocol.
+* `instance_id` - (String) The Ddoscoo instance ID.
+* `id` - (String) The ID of the Port.
+* `real_servers` - (List) List of source IP addresses.

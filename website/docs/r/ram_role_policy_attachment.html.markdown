@@ -2,22 +2,33 @@
 subcategory: "RAM"
 layout: "alicloud"
 page_title: "Alicloud: alicloud_ram_role_policy_attachment"
-sidebar_current: "docs-alicloud-resource-ram-role-policy-attachment"
 description: |-
-  Provides a RAM Role Policy attachment resource.
+  Provides a Alicloud RAM Role Policy Attachment resource.
 ---
 
-# alicloud\_ram\_role\_policy\_attachment
+# alicloud_ram_role_policy_attachment
 
-Provides a RAM Role attachment resource.
+Provides a RAM Role Policy Attachment resource.
+
+For information about RAM Role Policy Attachment and how to use it, see [What is Role Policy Attachment](https://next.api.alibabacloud.com/document/Ram/2015-05-01/AttachPolicyToRole).
+
+-> **NOTE:** Available since v1.0.0.
 
 ## Example Usage
+
+Basic Usage
+
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_ram_role_policy_attachment&exampleId=fab0c0f1-91cc-ec3f-3c9b-7d961a45fa07308dc101&activeTab=example&spm=docs.r.ram_role_policy_attachment.0.fab0c0f191&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
 
 ```terraform
 # Create a RAM Role Policy attachment.
 resource "alicloud_ram_role" "role" {
-  name        = "roleName"
-  document    = <<EOF
+  role_name                   = "roleName"
+  assume_role_policy_document = <<-EOF
     {
       "Statement": [
         {
@@ -25,7 +36,7 @@ resource "alicloud_ram_role" "role" {
           "Effect": "Allow",
           "Principal": {
             "Service": [
-              "apigateway.aliyuncs.com", 
+              "apigateway.aliyuncs.com",
               "ecs.aliyuncs.com"
             ]
           }
@@ -34,13 +45,17 @@ resource "alicloud_ram_role" "role" {
       "Version": "1"
     }
     EOF
-  description = "this is a role test."
-  force       = true
+  description                 = "this is a role test."
+}
+
+resource "random_integer" "default" {
+  min = 10000
+  max = 99999
 }
 
 resource "alicloud_ram_policy" "policy" {
-  name        = "policyName"
-  document    = <<EOF
+  policy_name     = "tf-example-${random_integer.default.result}"
+  policy_document = <<-EOF
   {
     "Statement": [
       {
@@ -58,42 +73,45 @@ resource "alicloud_ram_policy" "policy" {
       "Version": "1"
   }
   EOF
-  description = "this is a policy test"
-  force       = true
+  description     = "this is a policy test"
 }
 
 resource "alicloud_ram_role_policy_attachment" "attach" {
-  policy_name = alicloud_ram_policy.policy.name
+  policy_name = alicloud_ram_policy.policy.policy_name
   policy_type = alicloud_ram_policy.policy.type
-  role_name   = alicloud_ram_role.role.name
+  role_name   = alicloud_ram_role.role.role_name
 }
 ```
+
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_ram_role_policy_attachment&spm=docs.r.ram_role_policy_attachment.example&intl_lang=EN_US)
 
 ## Argument Reference
 
 The following arguments are supported:
 
-* `role_name` - (Required, ForceNew) Name of the RAM Role. This name can have a string of 1 to 64 characters, must contain only alphanumeric characters or hyphens, such as "-", "_", and must not begin with a hyphen.
-* `policy_name` - (Required, ForceNew) Name of the RAM policy. This name can have a string of 1 to 128 characters, must contain only alphanumeric characters or hyphen "-", and must not begin with a hyphen.
-* `policy_type` - (Required, ForceNew) Type of the RAM policy. It must be `Custom` or `System`.
+* `policy_name` - (Required, ForceNew, String) The name of the policy.
+* `policy_type` - (Required, ForceNew, String) Policy type. Valid values: `System`, `Custom`.
+  - Custom: Custom policy.
+  - System: System policy.
+* `role_name` - (Required, ForceNew, String) The RAM role name.
 
 ## Attributes Reference
 
 The following attributes are exported:
 
-* `id` - The attachment ID. Composed of policy name, policy type and role name with format `role:<policy_name>:<policy_type>:<role_name>`.
+* `id` - The ID of the resource supplied above. The value is formulated as `role:<policy_name>:<policy_type>:<role_name>`.
 
-### Timeouts
+## Timeouts
 
-The `timeouts` block allows you to specify [timeouts](https://www.terraform.io/docs/configuration-0-11/resources.html#timeouts) for certain actions:
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
 
-* `create` - (Defaults to 1 mins, Available in 1.173.0+) Used when creating the RAM Role Policy attachment.
-* `delete` - (Defaults to 1 mins, Available in 1.173.0+) Used when deleting the RAM Role Policy attachment.
+* `create` - (Defaults to 5 mins) Used when create the Role Policy Attachment.
+* `delete` - (Defaults to 5 mins) Used when delete the Role Policy Attachment.
 
 ## Import
 
-RAM Role Policy attachment can be imported using the id, e.g.
+RAM Role Policy Attachment can be imported using the id, e.g.
 
 ```shell
-$ terraform import alicloud_ram_role_policy_attachment.example role:my-policy:Custom:my-role
+$ terraform import alicloud_ram_role_policy_attachment.example role:<policy_name>:<policy_type>:<role_name>
 ```

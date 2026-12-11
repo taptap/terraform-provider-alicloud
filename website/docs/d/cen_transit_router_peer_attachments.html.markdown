@@ -7,11 +7,11 @@ description: |-
   Provides a list of CEN Transit Router peer attachments owned by an Alibaba Cloud account.
 ---
 
-# alicloud\_cen\_transit\_router\_peer\_attachments
+# alicloud_cen_transit_router_peer_attachments
 
 This data source provides CEN Transit Router peer attachments available to the user.
 
--> **NOTE:** Available in 1.128.0+
+-> **NOTE:** Available since v1.128.0+
 
 ## Example Usage
 
@@ -29,35 +29,39 @@ output "first_transit_router_peer_attachments_transit_router_attachment_resource
 
 The following arguments are supported:
 
-* `cen_id` - (Required, ForceNew) ID of the CEN instance.
-* `name_regex` - (Optional, ForceNew) A regex string to filter CEN Transit Router peer attachments by name.
-* `route_table_id` - (Optional, ForceNew) ID of the route table of the VPC or VBR.
-* `resource_type` - (Optional, ForceNew) Type of the resource.
-* `status` - (Optional, ForceNew) The status of CEN Transit Router peer attachment. Valid values `Attached`, `Attaching` and `Detaching`.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
-* `transit_router_attachment_id` - (Optional, ForceNew) The ID of CEN Transit Router peer attachments.
-* `transit_router_id` - (Optional, ForceNew) The ID of transit router.
+* `cen_id` - (Required, String) ID of the CEN instance.
+* `name_regex` - (Optional, String) A regex string to filter CEN Transit Router peer attachments by name.
+* `ids` - (Optional, Computed, List) A list of CEN Transit Router peer attachments IDs.
+* `status` - (Optional, String) The status of CEN Transit Router peer attachment. Valid values `Attached`, `Attaching` and `Detaching`.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
+* `transit_router_attachment_id` - (Optional, String) The ID of CEN Transit Router peer attachments.
+* `transit_router_id` - (Optional, String) The ID of transit router.
 
 ## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
+* `ids` - (List) A list of CEN Transit Router peer attachments IDs.
+* `names` - (List) A list of CEN Transit Router peer attachments names.
+* `attachments` - A list of CEN Transit Router peer Attachments.
 
-* `ids` - A list of CEN Transit Router peer attachments IDs.
-* `names` - A list of CEN Transit Router peer attachments names. 
-* `transit_router_attachments` - A list of CEN Transit Router peer Attachments. Each element contains the following attributes:
-    * `auto_publish_route_enabled` - Auto publish route enabled.
-    * `id` - The ID of CEN Transit Router peer attachments.
-    * `transit_router_attachment_description` - The description of CEN Transit Router peer attachments.
-    * `transit_router_attachment_id` - ID of the transit router attachment.
-    * `peer_transit_router_region_id` - Region ID of the peer transit router.
-    * `peer_transit_router_owner_id` - Owner ID of the peer transit router.
-    * `peer_transit_router_id` - ID of the peer transit router.
-    * `transit_router_attachment_name` - Name of the transit router attachment.
-    * `resource_type` - Type of the resource.
-    * `status` - The status of the transit router attachment.
-    * `transit_router_id` - ID of the transit router.
-    * `bandwidth` - The bandwidth of the bandwidth package.
-    * `bandwidth_package_id` - ID of the bandwidth package.
-    * `geographic_span_id` - ID of the geographic.
-    * `cen_bandwidth_package_id` - ID of the CEN bandwidth package.
+---
+
+### `attachments`
+
+The attachments supports the following attributes:
+
+* `auto_publish_route_enabled` - (Bool) Auto publish route enabled.
+* `id` - (String) The ID of CEN Transit Router peer attachments.
+* `transit_router_attachment_description` - (String) The description of CEN Transit Router peer attachments.
+* `transit_router_attachment_id` - (String) ID of the transit router attachment.
+* `peer_transit_router_region_id` - (String) Region ID of the peer transit router.
+* `peer_transit_router_owner_id` - (String) Owner ID of the peer transit router.
+* `peer_transit_router_id` - (String) ID of the peer transit router.
+* `transit_router_attachment_name` - (String) Name of the transit router attachment.
+* `resource_type` - (String) Type of the resource.
+* `status` - (String) The status of the transit router attachment.
+* `transit_router_id` - (String) ID of the transit router.
+* `bandwidth` - (Int) The bandwidth of the bandwidth package.
+* `geographic_span_id` - (String) ID of the geographic.
+* `cen_bandwidth_package_id` - (String) ID of the CEN bandwidth package.

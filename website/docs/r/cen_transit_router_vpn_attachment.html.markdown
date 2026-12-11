@@ -2,136 +2,190 @@
 subcategory: "Cloud Enterprise Network (CEN)"
 layout: "alicloud"
 page_title: "Alicloud: alicloud_cen_transit_router_vpn_attachment"
-sidebar_current: "docs-alicloud-resource-cen-transit-router-vpn-attachment"
 description: |-
   Provides a Alicloud Cloud Enterprise Network (CEN) Transit Router Vpn Attachment resource.
 ---
 
-# alicloud\_cen\_transit\_router\_vpn\_attachment
+# alicloud_cen_transit_router_vpn_attachment
 
 Provides a Cloud Enterprise Network (CEN) Transit Router Vpn Attachment resource.
 
-For information about Cloud Enterprise Network (CEN) Transit Router Vpn Attachment and how to use it, see [What is Transit Router Vpn Attachment](https://help.aliyun.com/document_detail/443993.html).
+For information about Cloud Enterprise Network (CEN) Transit Router Vpn Attachment and how to use it, see [What is Transit Router Vpn Attachment](https://www.alibabacloud.com/help/en/cen/developer-reference/api-cbn-2017-09-12-createtransitroutervpnattachment).
 
--> **NOTE:** Available in v1.183.0+.
+-> **NOTE:** Available since v1.183.0.
 
 ## Example Usage
 
 Basic Usage
 
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_cen_transit_router_vpn_attachment&exampleId=aea4204b-ec03-b9fe-f5fb-c2d7c6da7e198acd684a&activeTab=example&spm=docs.r.cen_transit_router_vpn_attachment.0.aea4204bec&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
+
 ```terraform
-resource "alicloud_cen_instance" "default" {
+variable "name" {
+  default = "tf_example"
+}
+
+resource "alicloud_cen_instance" "example" {
   cen_instance_name = var.name
 }
 
-resource "alicloud_cen_transit_router" "default" {
-  cen_id                     = alicloud_cen_instance.default.id
-  transit_router_description = "desd"
+resource "alicloud_cen_transit_router" "example" {
+  cen_id                     = alicloud_cen_instance.example.id
+  transit_router_description = var.name
   transit_router_name        = var.name
 }
 
-data "alicloud_cen_transit_router_available_resources" "default" {}
-
-resource "alicloud_vpn_customer_gateway" "default" {
-  name        = "${var.name}"
-  ip_address  = "42.104.22.210"
-  asn         = "45014"
-  description = "testAccVpnConnectionDesc"
-}
-resource "alicloud_vpn_gateway_vpn_attachment" "default" {
-  customer_gateway_id = alicloud_vpn_customer_gateway.default.id
-  network_type        = "public"
-  local_subnet        = "0.0.0.0/0"
-  remote_subnet       = "0.0.0.0/0"
-  effect_immediately  = false
-  ike_config {
-    ike_auth_alg = "md5"
-    ike_enc_alg  = "des"
-    ike_version  = "ikev2"
-    ike_mode     = "main"
-    ike_lifetime = 86400
-    psk          = "tf-testvpn2"
-    ike_pfs      = "group1"
-    remote_id    = "testbob2"
-    local_id     = "testalice2"
-  }
-  ipsec_config {
-    ipsec_pfs      = "group5"
-    ipsec_enc_alg  = "des"
-    ipsec_auth_alg = "md5"
-    ipsec_lifetime = 86400
-  }
-  bgp_config {
-    enable       = true
-    local_asn    = 45014
-    tunnel_cidr  = "169.254.11.0/30"
-    local_bgp_ip = "169.254.11.1"
-  }
-  health_check_config {
-    enable   = true
-    sip      = "192.168.1.1"
-    dip      = "10.0.0.1"
-    interval = 10
-    retry    = 10
-    policy   = "revoke_route"
-
-  }
-  enable_dpd           = true
-  enable_nat_traversal = true
-  vpn_attachment_name  = var.name
+resource "alicloud_vpn_customer_gateway" "example" {
+  customer_gateway_name = var.name
+  ip_address            = "42.104.22.210"
+  asn                   = "45014"
+  description           = var.name
 }
 
-resource "alicloud_cen_transit_router_vpn_attachment" "default" {
+resource "alicloud_vpn_gateway_vpn_attachment" "example" {
+  network_type       = "public"
+  local_subnet       = "0.0.0.0/0"
+  remote_subnet      = "0.0.0.0/0"
+  effect_immediately = false
+  tunnel_options_specification {
+    customer_gateway_id  = alicloud_vpn_customer_gateway.example.id
+    role                 = "master"
+    tunnel_index         = 1
+    enable_dpd           = true
+    enable_nat_traversal = true
+    tunnel_ike_config {
+      ike_auth_alg = "md5"
+      ike_enc_alg  = "des"
+      ike_version  = "ikev2"
+      ike_mode     = "main"
+      ike_lifetime = 86400
+      psk          = "tf-examplevpn1"
+      ike_pfs      = "group1"
+      remote_id    = "examplebob1"
+      local_id     = "examplealice1"
+    }
+    tunnel_ipsec_config {
+      ipsec_pfs      = "group5"
+      ipsec_enc_alg  = "des"
+      ipsec_auth_alg = "md5"
+      ipsec_lifetime = 86400
+    }
+  }
+  tunnel_options_specification {
+    customer_gateway_id  = alicloud_vpn_customer_gateway.example.id
+    role                 = "slave"
+    tunnel_index         = 2
+    enable_dpd           = true
+    enable_nat_traversal = true
+    tunnel_ike_config {
+      ike_auth_alg = "md5"
+      ike_enc_alg  = "des"
+      ike_version  = "ikev2"
+      ike_mode     = "main"
+      ike_lifetime = 86400
+      psk          = "tf-examplevpn2"
+      ike_pfs      = "group1"
+      remote_id    = "examplebob2"
+      local_id     = "examplealice2"
+    }
+    tunnel_ipsec_config {
+      ipsec_pfs      = "group5"
+      ipsec_enc_alg  = "des"
+      ipsec_auth_alg = "md5"
+      ipsec_lifetime = 86400
+    }
+  }
+  vpn_attachment_name = var.name
+}
+
+resource "alicloud_cen_transit_router_cidr" "example" {
+  transit_router_id        = alicloud_cen_transit_router.example.transit_router_id
+  cidr                     = "192.168.0.0/16"
+  transit_router_cidr_name = var.name
+  description              = var.name
+  publish_cidr_route       = true
+}
+
+resource "alicloud_cen_transit_router_vpn_attachment" "example" {
   auto_publish_route_enabled            = false
   transit_router_attachment_description = var.name
-  transit_router_attachment_name        = var.name
-  cen_id                                = alicloud_cen_transit_router.default.cen_id
-  transit_router_id                     = alicloud_cen_transit_router.default.transit_router_id
-  vpn_id                                = alicloud_vpn_gateway_vpn_attachment.default.id
-  zone {
-    zone_id = data.alicloud_cen_transit_router_available_resources.default.resources.0.master_zones.0
-  }
+  transit_router_vpn_attachment_name    = var.name
+  cen_id                                = alicloud_cen_transit_router.example.cen_id
+  transit_router_id                     = alicloud_cen_transit_router_cidr.example.transit_router_id
+  vpn_id                                = alicloud_vpn_gateway_vpn_attachment.example.id
 }
 ```
+
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_cen_transit_router_vpn_attachment&spm=docs.r.cen_transit_router_vpn_attachment.example&intl_lang=EN_US)
 
 ## Argument Reference
 
 The following arguments are supported:
 
-* `auto_publish_route_enabled` - (Optional, Computed) Whether to allow the forwarding router instance to automatically publish routing entries to IPsec connections.
-* `cen_id` - (Optional, ForceNew) The id of the cen.
-* `transit_router_attachment_description` - (Optional) The description of the VPN connection. The description can contain `2` to `256` characters. The description must start with English letters, but cannot start with `http://` or `https://`.
-* `transit_router_attachment_name` - (Optional) The name of the VPN connection. The name must be `2` to `128` characters in length, and can contain digits, underscores (_), and hyphens (-). It must start with a letter.
-* `transit_router_id` - (Required, ForceNew) The ID of the forwarding router instance.
-* `vpn_id` - (Required, ForceNew) The id of the vpn.
-* `vpn_owner_id` - (Optional, Computed, ForceNew) The owner id of vpn.
-* `zone` - (Required, ForceNew) The list of zone mapping. See the following `Block zone`.
+* `auto_publish_route_enabled` - (Optional, Bool) Specifies whether to allow the transit router to automatically advertise routes to the IPsec-VPN attachment. Valid values:
 
-#### zone Block
+  - `true` (default): yes
+  - `false`: no
+* `cen_id` - (Optional, ForceNew, Computed, String) The ID of the Cloud Enterprise Network (CEN) instance.
+* `charge_type` - (Optional, ForceNew, Computed, String, Available since v1.246.0) The billing method.
+Set the value to `POSTPAY`, which is the default value and specifies the pay-as-you-go billing method.
+* `order_type` - (Optional, Computed, String, Available since v1.276.0) The entity that pays the fees of the network instance. Valid values:
 
-The `zone` supports the following:
+  - `PayByCenOwner`: the Alibaba Cloud account that owns the CEN instance.
+  - `PayByResourceOwner`: the Alibaba Cloud account that owns the network instance.
+* `tags` - (Optional, Map) The tag of the resource
+* `transit_router_attachment_description` - (Optional, String) The new description of the VPN attachment.
+The description must be 2 to 256 characters in length. The description must start with a letter but cannot start with `http://` or `https://`.
+* `transit_router_id` - (Optional, ForceNew, String) The ID of the transit router.
+* `transit_router_vpn_attachment_name` - (Optional, Computed, String, Available since v1.274.0) The name of the VPN attachment.
+The name must be 2 to 128 characters in length, and can contain letters, digits, underscores (\_), and hyphens (-). It must start with a letter.
+* `vpn_id` - (Required, ForceNew, String) The ID of the IPsec-VPN attachment.
+* `vpn_owner_id` - (Optional, ForceNew, Computed, String) The ID of the Alibaba Cloud account to which the IPsec-VPN connection belongs.
 
-* `zone_id` - (Required, ForceNew) The id of the zone.
+  - If you do not set this parameter, the ID of the current Alibaba Cloud account is used.
+  - You must set VpnOwnerId if you want to connect the transit router to an IPsec-VPN connection that belongs to another Alibaba Cloud account.
+* `zone` - (Optional, ForceNew, List) The Zone ID in the current region.
+System will create resources under the Zone that you specify.
+Left blank if associated IPSec connection is in dual-tunnel mode. See [`zone`](#zone) below.
+
+The following arguments will be discarded. Please use new fields as soon as possible:
+
+* `transit_router_attachment_name` - (Deprecated since v1.274.0, String). Field `transit_router_attachment_name` has been deprecated from provider version 1.274.0. New field `transit_router_vpn_attachment_name` instead.
+
+---
+
+### `zone`
+
+The zone supports the following:
+
+* `zone_id` - (Required, ForceNew, String) The zone ID of the read-only instance.
+You can call the [ListTransitRouterAvailableResource](https://www.alibabacloud.com/help/en/doc-detail/261356.html) operation to query the most recent zone list.
 
 ## Attributes Reference
 
 The following attributes are exported:
 
-* `id` - The resource ID in terraform of Transit Router Vpn Attachment.
-* `status` - The associating status of the network.
+* `id` - The ID of the resource supplied above.
+* `create_time` - (String) The creation time of the resource.
+* `region_id` - (String) The ID of the region where the transit router is deployed.
+* `status` - (String) Status.
 
-### Timeouts
+## Timeouts
 
-The `timeouts` block allows you to specify [timeouts](https://www.terraform.io/docs/configuration-0-11/resources.html#timeouts) for certain actions:
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
 
-* `create` - (Defaults to 40 mins) Used when create the Transit Router Vpn Attachment.
-* `delete` - (Defaults to 30 mins) Used when delete the Transit Router Vpn Attachment.
-* `update` - (Defaults to 1 mins) Used when update the Transit Router Vpn Attachment.
+* `create` - (Defaults to 17 mins) Used when create the Transit Router Vpn Attachment.
+* `delete` - (Defaults to 8 mins) Used when delete the Transit Router Vpn Attachment.
+* `update` - (Defaults to 5 mins) Used when update the Transit Router Vpn Attachment.
 
 ## Import
 
 Cloud Enterprise Network (CEN) Transit Router Vpn Attachment can be imported using the id, e.g.
 
 ```shell
-$ terraform import alicloud_cen_transit_router_vpn_attachment.example <id>
+$ terraform import alicloud_cen_transit_router_vpn_attachment.example <transit_router_attachment_id>
 ```

@@ -7,11 +7,11 @@ description: |-
   Provides a list of Dfs File Systems to the user.
 ---
 
-# alicloud\_dfs\_file\_systems
+# alicloud_dfs_file_systems
 
 This data source provides the Dfs File Systems of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.140.0+.
+-> **NOTE:** Available since v1.140.0.
 
 ## Example Usage
 
@@ -38,29 +38,36 @@ output "dfs_file_system_id_2" {
 
 The following arguments are supported:
 
-* `ids` - (Optional, ForceNew, Computed)  A list of File System IDs.
-* `name_regex` - (Optional, ForceNew) A regex string to filter results by File System name.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
+* `ids` - (Optional, Computed, List)  A list of File System IDs.
+* `name_regex` - (Optional, String) A regex string to filter results by File System name.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `names` - A list of File System names.
-* `systems` - A list of Dfs File Systems. Each element contains the following attributes:
-	* `create_time` - The creation time of the File system.
-	* `description` - The description of the File system.
-	* `file_system_id` - The ID of the File System.
-	* `file_system_name` - The name of the File system.
-	* `id` - The ID of the File System.
-	* `mount_point_count` - The number of Mount points.
-	* `number_of_directories` - The number of directories.
-	* `number_of_files` - The number of files.
-	* `protocol_type` - The protocol type. Valid values: `HDFS`.
-	* `provisioned_throughput_in_mi_bps` - The preset throughput of the File system. Valid values: `1` to `1024`, Unit: MB/s.
-	* `space_capacity` - The capacity budget of the File system.
-	* `storage_package_id` - Storage package Id.
-	* `storage_type` - The storage specifications of the File system. Valid values: `PERFORMANCE`, `STANDARD`.
-	* `throughput_mode` - The throughput mode of the File system. Valid values: `Provisioned`, `Standard`.
-	* `used_space_size` - The used space of the File system.
-	* `zone_id` - The zone ID of the File system.
+* `names` - (List) A list of File System names.
+* `systems` - A list of Dfs File Systems.
+
+---
+
+### `systems`
+
+The systems supports the following attributes:
+
+* `create_time` - (String) The creation time of the File system.
+* `description` - (String) The description of the File system.
+* `file_system_id` - (String) The ID of the File System.
+* `file_system_name` - (String) The name of the File system.
+* `id` - (String) The ID of the File System.
+* `mount_point_count` - (Int) The number of Mount points.
+* `number_of_directories` - (Int) The number of directories.
+* `number_of_files` - (Int) The number of files.
+* `protocol_type` - (String) The protocol type. Valid values: `HDFS`.
+* `provisioned_throughput_in_mi_bps` - (Int) The preset throughput of the File system. Valid values: `1` to `1024`, Unit: MB/s.
+* `space_capacity` - (Int) The capacity budget of the File system.
+* `storage_package_id` - (String) Storage package Id.
+* `storage_type` - (String) The storage specifications of the File system. Valid values: `PERFORMANCE`, `STANDARD`.
+* `throughput_mode` - (String) The throughput mode of the File system. Valid values: `Provisioned`, `Standard`.
+* `used_space_size` - (Float) The used space of the File system.
+* `zone_id` - (String) The zone ID of the File system.

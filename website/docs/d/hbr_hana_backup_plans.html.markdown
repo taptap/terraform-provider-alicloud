@@ -7,11 +7,11 @@ description: |-
   Provides a list of Hbr Hana Backup Plans to the user.
 ---
 
-# alicloud\_hbr\_hana\_backup\_plans
+# alicloud_hbr_hana_backup_plans
 
 This data source provides the Hbr Hana Backup Plans of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.179.0+.
+-> **NOTE:** Available since v1.179.0.
 
 ## Example Usage
 
@@ -31,24 +31,34 @@ output "hbr_hana_backup_plan_id_1" {
 
 The following arguments are supported:
 
-* `database_name` - (Optional, ForceNew) The name of the database.
-* `ids` - (Optional, ForceNew, Computed) A list of Hana Backup Plan IDs.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
-* `vault_id` - (Optional, ForceNew) The id of the vault.
-* `name_regex` - (Optional, ForceNew) A regex string to filter results by Hana Backup Plan name.
+* `database_name` - (Optional, String) The name of the database.
+* `ids` - (Optional, Computed, List) A list of Hana Backup Plan IDs.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
+* `vault_id` - (Optional, String) The id of the vault.
+* `name_regex` - (Optional, String) A regex string to filter results by Hana Backup Plan name.
+* `cluster_id` - (Required, String) The ID of the SAP HANA instance.
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `plans` - A list of Hbr Hana Backup Plans. Each element contains the following attributes:
-	* `backup_prefix` - The backup prefix.
-	* `backup_type` - The backup type.
-	* `cluster_id` - The ID of the SAP HANA instance.
-	* `database_name` - The name of the database.
-	* `status` - The status of the resource.
-	* `id` - The ID of the resource.
-	* `plan_id` - The ID of the backup plan.
-	* `plan_name` - The name of the backup plan.
-	* `schedule` - The backup policy.
-	* `vault_id` - The ID of the backup vault.
+* `names` - (List) A list of Hbr Hana Backup Plan names.
+* `plans` - A list of Hbr Hana Backup Plans.
+
+---
+
+### `plans`
+
+The plans supports the following attributes:
+
+* `backup_prefix` - (String) The backup prefix.
+* `backup_type` - (String) The backup type.
+* `cluster_id` - (String) The ID of the SAP HANA instance.
+* `database_name` - (String) The name of the database.
+* `status` - (String) The status of the resource.
+* `id` - (String) The ID of the resource.
+* `page_total` - (String) The total number of pages.
+* `plan_id` - (String) The ID of the backup plan.
+* `plan_name` - (String) The name of the backup plan.
+* `schedule` - (String) The backup policy.
+* `vault_id` - (String) The ID of the backup vault.

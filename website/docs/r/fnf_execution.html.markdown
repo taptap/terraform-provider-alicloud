@@ -7,21 +7,31 @@ description: |-
   Provides a Alicloud Serverless Workflow Execution resource.
 ---
 
-# alicloud\_fnf\_execution
+# alicloud_fnf_execution
 
 Provides a Serverless Workflow Execution resource.
 
 For information about Serverless Workflow Execution and how to use it, see [What is Execution](https://www.alibabacloud.com/help/en/doc-detail/122628.html).
 
--> **NOTE:** Available in v1.149.0+.
+-> **NOTE:** Available since v1.149.0.
 
 ## Example Usage
 
 Basic Usage
 
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_fnf_execution&exampleId=6141d824-e267-2cd5-942e-7b613c3b93af47e5c8cf&activeTab=example&spm=docs.r.fnf_execution.0.6141d824e2&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
+
 ```terraform
+provider "alicloud" {
+  region = "cn-shanghai"
+}
+
 variable "name" {
-  default = "tf-testacc-fnfflow"
+  default = "tf-example-fnfflow"
 }
 
 resource "alicloud_ram_role" "default" {
@@ -66,14 +76,16 @@ resource "alicloud_fnf_execution" "default" {
 }
 ```
 
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_fnf_execution&spm=docs.r.fnf_execution.example&intl_lang=EN_US)
+
 ## Argument Reference
 
 The following arguments are supported:
 
-* `execution_name` - (Required, ForceNew) The name of the execution.
-* `flow_name` - (Required, ForceNew) The name of the flow.
-* `input` - (Optional, ForceNew) The Input information for this execution.
-* `status` - (Optional, Computed) The status of the resource. Valid values: `Stopped`.
+* `execution_name` - (Required, ForceNew, String) The name of the execution.
+* `flow_name` - (Required, ForceNew, String) The name of the flow.
+* `input` - (Optional, ForceNew, String) The Input information for this execution.
+* `status` - (Optional, Computed, String) The status of the resource. Valid values: `Stopped`.
 
 ## Attributes Reference
 
@@ -81,16 +93,16 @@ The following attributes are exported:
 
 * `id` - The resource ID of Execution. The value formats as `<flow_name>:<execution_name>`.
 
-### Timeouts
+## Timeouts
 
-The `timeouts` block allows you to specify [timeouts](https://www.terraform.io/docs/configuration-0-11/resources.html#timeouts) for certain actions:
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
 
 * `create` - (Defaults to 5 mins) Used when create the Execution.
 * `update` - (Defaults to 5 mins) Used when update the Execution.
 
 ## Import
 
-Serverless Workflow Execution can be imported using the id, e.g.
+Serverless Workflow Execution can be imported using the id, which consists of flow_name and execution_name, e.g.
 
 ```shell
 $ terraform import alicloud_fnf_execution.example <flow_name>:<execution_name>

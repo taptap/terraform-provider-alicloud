@@ -1,64 +1,94 @@
 ---
-subcategory: "Network Attached Storage (NAS)"
+subcategory: "File Storage (NAS)"
 layout: "alicloud"
 page_title: "Alicloud: alicloud_nas_access_rule"
-sidebar_current: "docs-alicloud-resource-nas-access-rule"
 description: |-
-  Provides a Alicloud Nas Access Rule resource.
+  Provides a Alicloud NAS Access Rule resource.
 ---
 
-# alicloud\_nas_access_rule
+# alicloud_nas_access_rule
 
-Provides a Nas Access Rule resource.
+Provides a NAS Access Rule resource.
 
-When NAS is activated, the Default VPC Permission Group is automatically generated. It allows all IP addresses in a VPC to access the mount point with full permissions. Full permissions include Read/Write permission with no restriction on root users.
+For information about NAS Access Rule and how to use it, see [What is Access Rule](https://www.alibabacloud.com/help/en/nas/developer-reference/api-nas-2017-06-26-createaccessrule).
 
--> **NOTE:** Available in v1.34.0+.
+-> **NOTE:** Available since v1.34.0.
 
 ## Example Usage
 
 Basic Usage
 
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_nas_access_rule&exampleId=a173801b-1e04-f167-4152-54456b0837be7cead684&activeTab=example&spm=docs.r.nas_access_rule.0.a173801b1e&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
+
 ```terraform
-resource "alicloud_nas_access_group" "foo" {
-  access_group_name = "tf-NasConfigName"
+variable "name" {
+  default = "terraform-example"
+}
+
+provider "alicloud" {
+  region = "cn-hangzhou"
+}
+
+resource "random_integer" "default" {
+  min = 10000
+  max = 99999
+}
+
+resource "alicloud_nas_access_group" "default" {
   access_group_type = "Vpc"
-  description       = "tf-testAccNasConfig"
+  description       = "ExtremeAccessGroup"
+  access_group_name = "terraform-example-${random_integer.default.result}"
+  file_system_type  = "extreme"
 }
 
-resource "alicloud_nas_access_rule" "foo" {
-  access_group_name = alicloud_nas_access_group.foo.access_group_name
-  source_cidr_ip    = "168.1.1.0/16"
-  rw_access_type    = "RDWR"
-  user_access_type  = "no_squash"
-  priority          = 2
+resource "alicloud_nas_access_rule" "default" {
+  access_group_name   = alicloud_nas_access_group.default.access_group_name
+  rw_access_type      = "RDONLY"
+  ipv6_source_cidr_ip = "::1"
+  user_access_type    = "no_squash"
+  priority            = "1"
+  file_system_type    = "extreme"
 }
-
-
 ```
+
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_nas_access_rule&spm=docs.r.nas_access_rule.example&intl_lang=EN_US)
 
 ## Argument Reference
 
 The following arguments are supported:
 
-* `access_group_name` - (Required, ForceNew) Permission group name.
-* `source_cidr_ip` - (Required) Address or address segment.
-* `rw_access_type` - (Optional) Read-write permission type: `RDWR` (default), `RDONLY`.
-* `user_access_type` - (Optional) User permission type: `no_squash` (default), `root_squash`, `all_squash`.
-* `priority` - (Optional) Priority level. Range: 1-100. Default value: `1`.
+* `access_group_name` - (Required, ForceNew, String) AccessGroupName.
+* `file_system_type` - (Optional, ForceNew, Computed, String) filesystem type. include standard, extreme. Valid values: `standard`, `extreme`.
+* `ipv6_source_cidr_ip` - (Optional, String, Available since v1.218.0) Ipv6SourceCidrIp.
+* `priority` - (Optional, Int) Priority. Default Value: `1`.
+* `rw_access_type` - (Optional, Computed, String) RWAccess. Valid values: `RDWR`, `RDONLY`.
+* `source_cidr_ip` - (Optional, String) SourceCidrIp.
+* `user_access_type` - (Optional, Computed, String) UserAccess. Valid values: `no_squash`, `root_squash`, `all_squash`.
 
 ## Attributes Reference
 
 The following attributes are exported:
 
-* `id` - This ID of this resource. The value is formate as `<access_group_name>:<access rule id>`.
-* `access_rule_id` - The nas access rule ID.
+* `id` - The ID of the resource supplied above.The value is formulated as `<access_group_name>:<file_system_type>:<access_rule_id>`.
+* `access_rule_id` - (String) The first ID of the resource.
+* `region_id` - (String, Available since v1.256.0) The region ID.
+
+## Timeouts
+
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
+
+* `create` - (Defaults to 5 mins) Used when create the Access Rule.
+* `delete` - (Defaults to 5 mins) Used when delete the Access Rule.
+* `update` - (Defaults to 5 mins) Used when update the Access Rule.
 
 ## Import
 
-Nas Access Rule can be imported using the id, e.g.
+NAS Access Rule can be imported using the id, which consists of access_group_name, file_system_type and access_rule_id, e.g.
 
 ```shell
-$ terraform import alicloud_nas_access_rule.foo tf-testAccNasConfigName:1
+$ terraform import alicloud_nas_access_rule.example <access_group_name>:<file_system_type>:<access_rule_id>
 ```
-

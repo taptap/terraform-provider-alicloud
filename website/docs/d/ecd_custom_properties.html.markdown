@@ -1,5 +1,5 @@
 ---
-subcategory: "Elastic Desktop Service(EDS)"
+subcategory: "Elastic Desktop Service (ECD)"
 layout: "alicloud"
 page_title: "Alicloud: alicloud_ecd_custom_properties"
 sidebar_current: "docs-alicloud-datasource-ecd-custom-properties"
@@ -7,11 +7,11 @@ description: |-
   Provides a list of Ecd Custom Properties to the user.
 ---
 
-# alicloud\_ecd\_custom\_properties
+# alicloud_ecd_custom_properties
 
 This data source provides the Ecd Custom Properties of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.176.0+.
+-> **NOTE:** Available since v1.176.0.
 
 ## Example Usage
 
@@ -30,17 +30,31 @@ output "ecd_custom_property_id_1" {
 
 The following arguments are supported:
 
-* `ids` - (Optional, ForceNew, Computed)  A list of Custom Property IDs.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
+* `ids` - (Optional, Computed, List)  A list of Custom Property IDs.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `properties` - A list of Ecd Custom Properties. Each element contains the following attributes:
-	* `custom_property_id` - The first ID of the resource.
-	* `id` - The ID of the Custom Property.
-	* `property_key` - The Custom attribute key.
-	* `property_values` - Custom attribute sets the value of.
-		* `property_value` - The value of an attribute.
-		* `property_value_id` - The value of an attribute id.
+* `properties` - A list of Ecd Custom Properties.
+
+---
+
+### `properties`
+
+The properties supports the following attributes:
+
+* `custom_property_id` - (String) The first ID of the resource.
+* `id` - (String) The ID of the Custom Property.
+* `property_key` - (String) The Custom attribute key.
+* `property_values` - Custom attribute sets the value of.
+
+---
+
+### `properties-property_values`
+
+The property_values supports the following attributes:
+
+* `property_value` - (String) The value of an attribute.
+* `property_value_id` - (String) The value of an attribute id.

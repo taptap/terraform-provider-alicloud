@@ -2,154 +2,220 @@
 subcategory: "Application Load Balancer (ALB)"
 layout: "alicloud"
 page_title: "Alicloud: alicloud_alb_load_balancer"
-sidebar_current: "docs-alicloud-resource-alb-load-balancer"
 description: |-
-  Provides a Alicloud ALB Load Balancer resource.
+  Provides a Alicloud Application Load Balancer (ALB) Load Balancer resource.
 ---
 
-# alicloud\_alb\_load\_balancer
+# alicloud_alb_load_balancer
 
-Provides a ALB Load Balancer resource.
+Provides a Application Load Balancer (ALB) Load Balancer resource.
 
-For information about ALB Load Balancer and how to use it, see [What is Load Balancer](https://www.alibabacloud.com/help/doc-detail/197341.htm).
+Load Balancer Instance.
 
--> **NOTE:** Available in v1.132.0+.
+For information about Application Load Balancer (ALB) Load Balancer and how to use it, see [What is Load Balancer](https://www.alibabacloud.com/help/en/slb/application-load-balancer/developer-reference/api-alb-2020-06-16-createloadbalancer).
+
+-> **NOTE:** Available since v1.132.0.
 
 ## Example Usage
 
 Basic Usage
 
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_alb_load_balancer&exampleId=c88e36db-96df-d3d6-0f56-5bc5c6df1616e2256fd1&activeTab=example&spm=docs.r.alb_load_balancer.0.c88e36db96&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
+
 ```terraform
 variable "name" {
-  default = "example-name"
+  type    = string
+  default = "terraform-example"
+}
+data "alicloud_resource_manager_resource_groups" "default" {
 }
 
-data "alicloud_alb_zones" "default" {}
+data "alicloud_alb_zones" "default" {
+}
 
-data "alicloud_vpcs" "default" {
-  name_regex = "default-NODELETING"
+resource "alicloud_vpc" "default" {
+  vpc_name   = var.name
+  cidr_block = "10.4.0.0/16"
 }
-data "alicloud_vswitches" "default_1" {
-  vpc_id  = data.alicloud_vpcs.default.ids.0
-  zone_id = data.alicloud_alb_zones.default.zones.0.id
-}
-resource "alicloud_vswitch" "vswitch_1" {
-  count        = length(data.alicloud_vswitches.default_1.ids) > 0 ? 0 : 1
-  vpc_id       = data.alicloud_vpcs.default.ids.0
-  cidr_block   = cidrsubnet(data.alicloud_vpcs.default.vpcs[0].cidr_block, 8, 2)
+
+resource "alicloud_vswitch" "default1" {
+  vpc_id       = alicloud_vpc.default.id
+  cidr_block   = "10.4.1.0/24"
   zone_id      = data.alicloud_alb_zones.default.zones.0.id
-  vswitch_name = var.name
+  vswitch_name = "${var.name}_1"
 }
 
-data "alicloud_vswitches" "default_2" {
-  vpc_id  = data.alicloud_vpcs.default.ids.0
-  zone_id = data.alicloud_alb_zones.default.zones.1.id
-}
-resource "alicloud_vswitch" "vswitch_2" {
-  count        = length(data.alicloud_vswitches.default_2.ids) > 0 ? 0 : 1
-  vpc_id       = data.alicloud_vpcs.default.ids.0
-  cidr_block   = cidrsubnet(data.alicloud_vpcs.default.vpcs[0].cidr_block, 8, 4)
+resource "alicloud_vswitch" "default2" {
+  vpc_id       = alicloud_vpc.default.id
+  cidr_block   = "10.4.2.0/24"
   zone_id      = data.alicloud_alb_zones.default.zones.1.id
-  vswitch_name = var.name
+  vswitch_name = "${var.name}_2"
 }
-data "alicloud_resource_manager_resource_groups" "default" {}
 
 resource "alicloud_alb_load_balancer" "default" {
-  vpc_id                 = data.alicloud_vpcs.default.ids.0
-  address_type           = "Internet"
-  address_allocated_mode = "Fixed"
-  load_balancer_name     = var.name
   load_balancer_edition  = "Basic"
+  address_type           = "Internet"
+  vpc_id                 = alicloud_vpc.default.id
+  address_allocated_mode = "Fixed"
   resource_group_id      = data.alicloud_resource_manager_resource_groups.default.groups.0.id
+  load_balancer_name     = var.name
   load_balancer_billing_config {
     pay_type = "PayAsYouGo"
-  }
-  tags = {
-    Created = "TF"
-  }
-  zone_mappings {
-    vswitch_id = length(data.alicloud_vswitches.default_1.ids) > 0 ? data.alicloud_vswitches.default_1.ids[0] : concat(alicloud_vswitch.vswitch_1.*.id, [""])[0]
-    zone_id    = data.alicloud_alb_zones.default.zones.0.id
-  }
-  zone_mappings {
-    vswitch_id = length(data.alicloud_vswitches.default_2.ids) > 0 ? data.alicloud_vswitches.default_2.ids[0] : concat(alicloud_vswitch.vswitch_2.*.id, [""])[0]
-    zone_id    = data.alicloud_alb_zones.default.zones.1.id
   }
   modification_protection_config {
     status = "NonProtection"
   }
+  zone_mappings {
+    vswitch_id = alicloud_vswitch.default1.id
+    zone_id    = data.alicloud_alb_zones.default.zones.0.id
+  }
+  zone_mappings {
+    vswitch_id = alicloud_vswitch.default2.id
+    zone_id    = data.alicloud_alb_zones.default.zones.1.id
+  }
+  tags = {
+    Created = "TF"
+  }
 }
-
 ```
+
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_alb_load_balancer&spm=docs.r.alb_load_balancer.example&intl_lang=EN_US)
 
 ## Argument Reference
 
 The following arguments are supported:
 
-* `access_log_config` - (Optional, Optional) The Access Logging Configuration Structure.
-* `address_allocated_mode` - (Optional, ForceNew) The method in which IP addresses are assigned. Valid values: `Fixed` and `Dynamic`. Default value: `Dynamic`.
-  *`Fixed`: The ALB instance uses a fixed IP address. 
-  *`Dynamic`: An IP address is dynamically assigned to each zone of the ALB instance.
-* `address_type` - (Required, ForceNew) The type of IP address that the ALB instance uses to provide services. Valid values: `Intranet`, `Internet`.
-* `deletion_protection_enabled` - (Optional) The deletion protection enabled. Valid values: `true` and `false`. Default value: `false`.
-* `dry_run` - (Optional) Specifies whether to precheck the API request. Valid values: `true` and `false`.
-* `load_balancer_billing_config` - (Required, ForceNew) The configuration of the billing method.
-* `load_balancer_edition` - (Required) The edition of the ALB instance. Different editions have different limits and billing methods.  Valid values: `Basic` and `Standard`.
-* `load_balancer_name` - (Required) The name of the resource.
-* `modification_protection_config` - (Optional, Computed) Modify the Protection Configuration.
-* `resource_group_id` - (Optional) The ID of the resource group.
-* `vpc_id` - (Required, ForceNew) The ID of the virtual private cloud (VPC) where the ALB instance is deployed.
-* `zone_mappings` - (Required, ForceNew) The zones and vSwitches. You must specify at least two zones.
-* `tags` - (Optional) A mapping of tags to assign to the resource.
+* `address_allocated_mode` - (Optional, ForceNew, String) The method in which IP addresses are assigned. Valid values:  `Dynamic`, `Fixed`. Dynamic (default): An IP address is dynamically assigned to each zone of the ALB instance.
+* `address_ip_version` - (Optional, ForceNew, Computed, String) The protocol version. Value:
+  - `IPv4`:IPv4 type.
+  - `DualStack`: the dual-stack type.
+* `address_type` - (Required, String) The type of IP address that the SLB instance uses to provide services. Valid values: `Internet`, `Intranet`.
+* `bandwidth_package_id` - (Optional, ForceNew, String, Available since v1.211.2) The ID of the EIP bandwidth plan which is associated with an ALB instance that uses a public IP address.
+* `deletion_protection_config` - (Optional, Computed, List, Available since v1.242.0) The Protection Configuration See [`deletion_protection_config`](#deletion_protection_config) below.
+* `dry_run` - (Optional, Bool) Whether to PreCheck only this request, value:
+  - `true`: sends a check request and does not create a resource. Check items include whether required parameters are filled in, request format, and business restrictions. If the check fails, the corresponding error is returned. If the check passes, the error code DryRunOperation is returned.
+  - `false` (default): Sends a normal request, returns the HTTP_2xx status code after the check, and directly performs the operation.
+* `ipv6_address_type` - (Optional, Computed, String, Available since v1.211.2) The address type of Ipv6
+* `load_balancer_billing_config` - (Required, ForceNew, List) The configuration of the billing method. See [`load_balancer_billing_config`](#load_balancer_billing_config) below.
+* `load_balancer_edition` - (Required, String) The edition of the ALB instance.
+* `load_balancer_name` - (Optional, String) The name of the resource
+* `modification_protection_config` - (Optional, Computed, List) Modify the Protection Configuration See [`modification_protection_config`](#modification_protection_config) below.
+* `resource_group_id` - (Optional, Computed, String) The ID of the resource group
+* `tags` - (Optional, Map) The tag of the resource
+* `vpc_id` - (Required, ForceNew, String) The ID of the virtual private cloud (VPC) where the SLB instance is deployed.
+* `zone_mappings` - (Required, Set) The zones and vSwitches. You must specify at least two zones. See [`zone_mappings`](#zone_mappings) below.
+* `access_log_config` - (Optional, Set) The configuration of the access log. See [`access_log_config`](#access_log_config) below.
+* `deletion_protection_enabled` - (Optional, Computed, Bool) Specifies whether to enable deletion protection. Default value: `false`. Valid values:
+  - `true`: Enables deletion protection.
+  - `false`: Disables deletion protection.
 
-#### Block load_balancer_billing_config
+---
+
+### `access_log_config`
+
+The access_log_config supports the following:
+
+* `log_project` - (Optional, Computed, String) The project to which the access log is shipped.
+* `log_store` - (Optional, Computed, String) The Logstore to which the access log is shipped.
+
+---
+
+### `deletion_protection_config`
+
+The deletion_protection_config supports the following:
+
+* `enabled` - (Optional, Bool) Remove the Protection Status
+
+---
+
+### `load_balancer_billing_config`
 
 The load_balancer_billing_config supports the following:
 
-* `pay_type` - (Required) The billing method of the ALB instance. Valid value: `PayAsYouGo`.
+* `pay_type` - (Required, ForceNew, String) Pay Type. Valid values: `PayAsYouGo`.
 
-#### Block zone_mappings
+---
 
-The zone_mappings supports the following: 
+### `modification_protection_config`
 
-* `vswitch_id` - (Required) The ID of the vSwitch that corresponds to the zone. Each zone can use only one vSwitch and subnet.
-* `zone_id` - (Required) The ID of the zone to which the ALB instance belongs.
+The modification_protection_config supports the following:
 
-#### Block modification_protection_config
+* `reason` - (Optional, String) Managed Instance
+* `status` - (Optional, String) Load Balancing Modify the Protection Status
 
-The modification_protection_config supports the following: 
+---
 
-* `status` - (Optional, Computed, Available in v1.132.0+) Specifies whether to enable the configuration read-only mode for the ALB instance. Valid values: `NonProtection` and `ConsoleProtection`.
-  * `NonProtection` - disables the configuration read-only mode. After you disable the configuration read-only mode, you cannot set the ModificationProtectionReason parameter. If the parameter is set, the value is cleared.
-  * `ConsoleProtection` - enables the configuration read-only mode. After you enable the configuration read-only mode, you can set the ModificationProtectionReason parameter.
-* `reason` - (Optional, Computed,Available in v1.132.0+) The reason for modification protection. This parameter must be 2 to 128 characters in length, and can contain letters, digits, periods, underscores, and hyphens. The reason must start with a letter. This parameter is required only if `ModificationProtectionStatus` is set to `ConsoleProtection`.
+### `zone_mappings`
 
-#### Block access_log_config
+The zone_mappings supports the following:
 
-The access_log_config supports the following: 
-
-* `log_project` - (Optional) The log service that access logs are shipped to.
-* `log_store` - (Optional) The log service that access logs are shipped to.
+* `allocation_id` - (Optional, Computed, String, Available since v1.243.0) The ID of the EIP instance.
+* `eip_type` - (Optional, Computed, String, Available since v1.243.0) The type of the EIP instance.
+* `intranet_address` - (Optional, Computed, String, Available since v1.243.0) IPv4 private network address.
+* `vswitch_id` - (Required, String) The ID of the vSwitch that corresponds to the zone. Each zone can use only one vSwitch and subnet.
+* `zone_id` - (Required, String) The ID of the zone to which the SLB instance belongs.
 
 ## Attributes Reference
 
 The following attributes are exported:
 
-* `id` - The resource ID in terraform of Load Balancer.
-* `status` - The load balancer status. Valid values: `Active`, `Configuring`, `CreateFailed`
-* `dns_name` - The domain name of the ALB instance. **NOTE:** Available in v1.158.0+.
+* `id` - The ID of the resource supplied above.
+* `create_time` - (String) The creation time of the resource
+* `deletion_protection_config` - Remove the Protection Configuration
+* `dns_name` - (String) DNS Domain Name
+* `region_id` - (String) The region ID of the resource
+* `status` - (String) Server Load Balancer Instance Status:, indicating that the instance listener will no longer forward traffic.(default).
+* `zone_mappings` - The zones and vSwitches. You must specify at least two zones.
 
-### Timeouts
+---
 
-The `timeouts` block allows you to specify [timeouts](https://www.terraform.io/docs/configuration-0-11/resources.html#timeouts) for certain actions:
+### `deletion_protection_config`
 
-* `create` - (Defaults to 2 mins) Used when create the Load Balancer.
-* `delete` - (Defaults to 2 mins) Used when delete the Load Balancer.
-* `update` - (Defaults to 2 mins) Used when update the Load Balancer.
+The deletion_protection_config supports the following attributes:
+
+* `enabled_time` - (String) Deletion Protection Turn-on Time Use Greenwich Mean Time, in the Format of Yyyy-MM-ddTHH: mm: SSZ
+
+---
+
+### `zone_mappings`
+
+The zone_mappings supports the following attributes:
+
+* `address` - (String) IP Address. The Public IP Address, and Private IP Address from the Address Type
+* `ipv6_address` - (String) Ipv6 address
+* `load_balancer_addresses` - The instance address.
+
+---
+
+### `zone_mappings-load_balancer_addresses`
+
+The load_balancer_addresses supports the following attributes:
+
+* `address` - (String) An IP address of the IPv4 type.
+* `allocation_id` - (String) The elastic IP identifier.
+* `eip_type` - (String) The type of the public EIP. Value:
+* `intranet_address` - (String) IPv4 private network address.
+* `intranet_address_hc_status` - (String) The private network IPv4 address detection status of the application-oriented load balancing instance.
+* `ipv4_local_addresses` - (List) IPv4 Local address list. The list of addresses used by ALB to interact with the backend service.
+* `ipv6_address` - (String) An IP address of the IPv6 type.
+* `ipv6_address_hc_status` - (String) The IPv6 address detection status of the application-based load balancing instance.
+* `ipv6_local_addresses` - (List) IPv6 Local address list. The list of addresses used by ALB to interact with the backend service.
+
+## Timeouts
+
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
+
+* `create` - (Defaults to 5 mins) Used when create the Load Balancer.
+* `delete` - (Defaults to 5 mins) Used when delete the Load Balancer.
+* `update` - (Defaults to 5 mins) Used when update the Load Balancer.
 
 ## Import
 
-ALB Load Balancer can be imported using the id, e.g.
+Application Load Balancer (ALB) Load Balancer can be imported using the id, e.g.
 
 ```shell
 $ terraform import alicloud_alb_load_balancer.example <id>

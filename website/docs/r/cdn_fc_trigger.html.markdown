@@ -7,17 +7,23 @@ description: |-
   Provides a Alicloud CDN Fc Trigger resource.
 ---
 
-# alicloud\_cdn\_fc\_trigger
+# alicloud_cdn_fc_trigger
 
 Provides a CDN Fc Trigger resource.
 
-For information about CDN Fc Trigger and how to use it, see [What is Fc Trigger](https://www.alibabacloud.com/help/zh/alibaba-cloud-cdn/latest/add-function-calculation-trigger).
+For information about CDN Fc Trigger and how to use it, see [What is Fc Trigger](https://www.alibabacloud.com/help/en/cdn/developer-reference/api-cdn-2018-05-10-addfctrigger).
 
--> **NOTE:** Available in v1.165.0+.
+-> **NOTE:** Available since v1.165.0.
 
 ## Example Usage
 
 Basic Usage
+
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_cdn_fc_trigger&exampleId=440e5074-5d83-747d-850f-ef311e2c568ad90af5d8&activeTab=example&spm=docs.r.cdn_fc_trigger.0.440e50745d&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
 
 ```terraform
 data "alicloud_account" "default" {}
@@ -35,17 +41,19 @@ resource "alicloud_cdn_fc_trigger" "example" {
 }
 ```
 
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_cdn_fc_trigger&spm=docs.r.cdn_fc_trigger.example&intl_lang=EN_US)
+
 ## Argument Reference
 
 The following arguments are supported:
 
-* `event_meta_name` - (Required, ForceNew) The name of the Event.
-* `event_meta_version` - (Required, ForceNew) The version of the Event.
-* `function_arn` - (Optional) The function arn. The value formats as `acs:fc:{RegionID}:{AccountID}:{Filter}`.
-* `notes` - (Required) The Note information.
-* `role_arn` - (Required) The role authorized by RAM. The value formats as `acs:ram::{AccountID}:role/{RoleName}`.
-* `source_arn` - (Required) Resources and filters for event listening. The value formats as `acs:cdn:{RegionID}:{AccountID}:{Filter}`.
-* `trigger_arn` - (Required, ForceNew) The trigger corresponding to the function Compute Service. The value formats as `acs:fc:{RegionID}:{AccountID}:{Filter}`. See [Create a CDN Fc Trigger](https://www.alibabacloud.com/help/zh/alibaba-cloud-cdn/latest/add-function-calculation-trigger) for more details.
+* `event_meta_name` - (Required, ForceNew, String) The name of the Event.
+* `event_meta_version` - (Required, ForceNew, String) The version of the Event.
+* `function_arn` - (Optional, String) The function arn. The value formats as `acs:fc:{RegionID}:{AccountID}:{Filter}`.
+* `notes` - (Required, String) The Note information.
+* `role_arn` - (Required, String) The role authorized by RAM. The value formats as `acs:ram::{AccountID}:role/{RoleName}`.
+* `source_arn` - (Required, String) Resources and filters for event listening. The value formats as `acs:cdn:{RegionID}:{AccountID}:{Filter}`.
+* `trigger_arn` - (Required, ForceNew, String) The trigger corresponding to the function Compute Service. The value formats as `acs:fc:{RegionID}:{AccountID}:{Filter}`. See [Create a CDN Fc Trigger](https://www.alibabacloud.com/help/en/cdn/developer-reference/api-cdn-2018-05-10-addfctrigger) for more details.
 
 ## Attributes Reference
 
@@ -53,9 +61,9 @@ The following attributes are exported:
 
 * `id` - The resource ID in terraform of Fc Trigger. Its value is same as `trigger_arn`.
 
-### Timeouts
+## Timeouts
 
-The `timeouts` block allows you to specify [timeouts](https://www.terraform.io/docs/configuration-0-11/resources.html#timeouts) for certain actions:
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
 
 * `create` - (Defaults to 1 mins) Used when creating the Fc Trigger.
 * `update` - (Defaults to 1 mins) Used when updating the Fc Trigger.

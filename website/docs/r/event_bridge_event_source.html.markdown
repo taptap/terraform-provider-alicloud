@@ -7,42 +7,62 @@ description: |-
   Provides a Alicloud Event Bridge Event Source resource.
 ---
 
-# alicloud\_event\_bridge\_event\_source
+# alicloud_event_bridge_event_source
 
 Provides a Event Bridge Event Source resource.
 
-For information about Event Bridge Event Source and how to use it, see [What is Event Source](https://www.alibabacloud.com/help/doc-detail/188425.htm).
+For information about Event Bridge Event Source and how to use it, see [What is Event Source](https://www.alibabacloud.com/help/en/eventbridge/latest/api-eventbridge-2020-04-01-createeventsource).
 
--> **NOTE:** Available in v1.130.0+.
+-> **NOTE:** Available since v1.130.0.
+
+-> **DEPRECATED:** Deprecated since v1.269.0.
+
+-> **DEPRECATED:** This resource has been deprecated from version `1.269.0`. Please use new resource [alicloud_event_bridge_event_source_v2](https://registry.terraform.io/providers/aliyun/alicloud/latest/docs/resources/event_bridge_event_source_v2).
 
 ## Example Usage
 
 Basic Usage
 
 ```terraform
-resource "alicloud_event_bridge_event_source" "example" {
-  event_bus_name         = "bus_name"
-  event_source_name      = "tftest"
-  description            = "tf-test"
+variable "name" {
+  default = "terraform-example"
+}
+
+resource "random_integer" "default" {
+  min = 10000
+  max = 99999
+}
+
+resource "alicloud_mns_queue" "default" {
+  name = "${var.name}-${random_integer.default.result}"
+}
+
+resource "alicloud_event_bridge_event_bus" "default" {
+  event_bus_name = "${var.name}-${random_integer.default.result}"
+}
+
+resource "alicloud_event_bridge_event_source" "default" {
+  event_bus_name         = alicloud_event_bridge_event_bus.default.event_bus_name
+  event_source_name      = "${var.name}-${random_integer.default.result}"
+  description            = var.name
   linked_external_source = true
   external_source_type   = "MNS"
   external_source_config = {
-    QueueName = "mns_queuqe_name"
+    QueueName = alicloud_mns_queue.default.name
   }
 }
-
 ```
+
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_event_bridge_event_source&spm=docs.r.event_bridge_event_source.example&intl_lang=EN_US)
 
 ## Argument Reference
 
 The following arguments are supported:
 
-* `event_bus_name` - (Required, ForceNew) The name of event bus.
-* `description` - (Optional) The detail describe of event source.
-* `event_source_name` - (Required, ForceNew) The code name of event source.
-* `linked_external_source` - (Optional, Computed) Whether to connect to an external data source. Default value: `false`
-* `external_source_type` - (Optional) The type of external data source. Valid value : `RabbitMQ`, `RocketMQ` and `MNS`. **NOTE:** Only When `linked_external_source` is `true`, This field is valid.
-* `external_source_config`- (Optional, Map) The config of external source.
+* `event_bus_name` - (Required, ForceNew, String) The name of the event bus to which the event source is attached.
+* `event_source_name` - (Required, ForceNew, String) The name of the event source.
+* `external_source_type` - (Optional, String) The type of the external data source. Valid values: `RabbitMQ`, `RocketMQ` and `MNS`.
+* `external_source_config`- (Optional, Map) The configuration of the external data source.
   When `external_source_type` is `RabbitMQ`, The following attributes are supported:
   `RegionId` - The region ID of RabbitMQ.
   `InstanceId` - The instance ID of RabbitMQ.
@@ -56,6 +76,8 @@ The following arguments are supported:
   `GroupID` - The group ID of consumer.
   When `external_source_type` is `MNS`, The following attributes are supported:
   `QueueName` - The queue name of MNS.
+* `description` - (Optional, String) The description of the event source.
+* `linked_external_source` - (Optional, Bool) Specifies whether to connect to an external data source. Default value: `false`.
 
 ## Attributes Reference
 

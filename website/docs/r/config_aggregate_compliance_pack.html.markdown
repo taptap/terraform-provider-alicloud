@@ -1,5 +1,5 @@
 ---
-subcategory: "Cloud Config"
+subcategory: "Cloud Config (Config)"
 layout: "alicloud"
 page_title: "Alicloud: alicloud_config_aggregate_compliance_pack"
 sidebar_current: "docs-alicloud-resource-config-aggregate-compliance-pack"
@@ -7,120 +7,138 @@ description: |-
   Provides a Alicloud Cloud Config Aggregate Compliance Pack resource.
 ---
 
-# alicloud\_config\_aggregate\_compliance\_pack
+# alicloud_config_aggregate_compliance_pack
 
 Provides a Cloud Config Aggregate Compliance Pack resource.
 
-For information about Cloud Config Aggregate Compliance Pack and how to use it, see [What is Aggregate Compliance Pack](https://www.alibabacloud.com/help/en/doc-detail/194753.html).
+For information about Cloud Config Aggregate Compliance Pack and how to use it, see [What is Aggregate Compliance Pack](https://www.alibabacloud.com/help/en/cloud-config/latest/api-config-2020-09-07-createaggregatecompliancepack).
 
--> **NOTE:** Available in v1.124.0+.
+-> **NOTE:** Available since v1.124.0.
 
 ## Example Usage
 
 Basic Usage
 
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_config_aggregate_compliance_pack&exampleId=77f1d8f8-6c27-15f2-ad02-1e43d5f1c29fb33c6349&activeTab=example&spm=docs.r.config_aggregate_compliance_pack.0.77f1d8f86c&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
+
 ```terraform
 variable "name" {
-  default = "example_name"
+  default = "terraform_example"
 }
 
-data "alicloud_resource_manager_resource_groups" "default" {
-  status = "OK"
+data "alicloud_resource_manager_accounts" "default" {
+  status = "CreateSuccess"
 }
 
-data "alicloud_instances" "default" {}
+locals {
+  last = length(data.alicloud_resource_manager_accounts.default.accounts) - 1
+}
 
 resource "alicloud_config_aggregator" "default" {
   aggregator_accounts {
-    account_id   = "140278452670****"
-    account_name = "test-2"
+    account_id   = data.alicloud_resource_manager_accounts.default.accounts[local.last].account_id
+    account_name = data.alicloud_resource_manager_accounts.default.accounts[local.last].display_name
     account_type = "ResourceDirectory"
   }
-  aggregator_name = "tf-testaccaggregator"
-  description     = "tf-testaccaggregator"
+  aggregator_name = var.name
+  description     = var.name
+  aggregator_type = "CUSTOM"
 }
 
-
 resource "alicloud_config_aggregate_config_rule" "default" {
+  aggregate_config_rule_name = "contains-tag"
   aggregator_id              = alicloud_config_aggregator.default.id
-  aggregate_config_rule_name = var.name
-  source_owner               = "ALIYUN"
-  source_identifier          = "ecs-cpu-min-count-limit"
   config_rule_trigger_types  = "ConfigurationItemChangeNotification"
-  resource_types_scope       = ["ACS::ECS::Instance"]
-  risk_level                 = 1
+  source_owner               = "ALIYUN"
+  source_identifier          = "contains-tag"
   description                = var.name
-  exclude_resource_ids_scope = data.alicloud_instances.default.ids.0
+  risk_level                 = 1
+  resource_types_scope       = ["ACS::ECS::Instance"]
   input_parameters = {
-    cpuCount = "4",
+    key   = "example"
+    value = "example"
   }
-  region_ids_scope         = "cn-hangzhou"
-  resource_group_ids_scope = data.alicloud_resource_manager_resource_groups.default.ids.0
-  tag_key_scope            = "tFTest"
-  tag_value_scope          = "forTF 123"
 }
 
 resource "alicloud_config_aggregate_compliance_pack" "default" {
-  aggregate_compliance_pack_name = "tf-testaccConfig1234"
+  aggregate_compliance_pack_name = var.name
   aggregator_id                  = alicloud_config_aggregator.default.id
-  description                    = "tf-testaccConfig1234"
+  description                    = var.name
   risk_level                     = 1
   config_rule_ids {
     config_rule_id = alicloud_config_aggregate_config_rule.default.config_rule_id
   }
 }
-
 ```
+
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_config_aggregate_compliance_pack&spm=docs.r.config_aggregate_compliance_pack.example&intl_lang=EN_US)
 
 ## Argument Reference
 
 The following arguments are supported:
 
-* `aggregate_compliance_pack_name` - (Required)The name of compliance package name. **NOTE:** the `aggregate_compliance_pack_name` supports modification since V1.145.0.
-* `aggregator_id` - (Required, ForceNew)The ID of aggregator.
-* `compliance_pack_template_id` - (Optional from v1.141.0, ForceNew)The Template ID of compliance package.
-* `config_rules` - (Optional, Computed, Deprecated from v1.141.0) A list of Config Rules.
-* `config_rule_ids` - (Optional, Computed, Available in v1.141.0) A list of Config Rule IDs.
-* `description` - (Required) The description of compliance package.
-* `risk_level` - (Required) The Risk Level. Valid values: `1`: critical `2`: warning `3`: info.
+* `aggregator_id` - (Required, ForceNew, String) The ID of aggregator.
+* `aggregate_compliance_pack_name` - (Required, String) The name of compliance package name.
 
-#### Block config_rules
+  -> **NOTE:** From version 1.145.0, `aggregate_compliance_pack_name` can be modified.
+* `description` - (Required, String) The description of compliance package.
+* `risk_level` - (Required, Int) The Risk Level. Valid values:
+  - `1`: critical.
+  - `2`: warning.
+  - `3`: info.
+* `compliance_pack_template_id` - (Optional, ForceNew, String, Available since v1.141.0) The Template ID of compliance package.
+* `config_rule_ids` - (Optional, Set, Available since v1.141.0) A list of Config Rule IDs. See [`config_rule_ids`](#config_rule_ids) below. This parameter conflicts with `config_rules`.
+* `config_rules` - (Optional, Set, Deprecated since v1.141.0) A list of Config Rules. See [`config_rules`](#config_rules) below. Use `config_rule_ids` instead. This parameter conflicts with `config_rule_ids`.
 
-The config_rules supports the following: 
+---
 
-* `config_rule_parameters` - (Optional) A list of parameter rules.
-* `managed_rule_identifier` - (Required) The Managed Rule Identifier.
-
-#### Block config_rule_ids
+### `config_rule_ids`
 
 The config_rule_ids supports the following:
 
-* `config_rule_id` - (Optional) The rule ID of Aggregate Config Rule.
+* `config_rule_id` - (Optional, String) The rule ID of Aggregate Config Rule.
 
-#### Block config_rule_parameters
+---
 
-The config_rule_parameters supports the following: 
+### `config_rules`
 
-* `parameter_name` - (Optional) The Parameter Name.
-* `parameter_value` - (Optional) The Parameter Value.
+The config_rules supports the following:
+
+* `managed_rule_identifier` - (Required, String) The Managed Rule Identifier.
+* `config_rule_parameters` - (Optional, Set) A list of parameter rules. See [`config_rule_parameters`](#config_rules-config_rule_parameters) below.
+
+---
+
+### `config_rules-config_rule_parameters`
+
+The config_rule_parameters supports the following:
+
+* `parameter_name` - (Optional, String) The Parameter Name.
+* `parameter_value` - (Optional, String) The Parameter Value.
 
 ## Attributes Reference
 
 The following attributes are exported:
 
-* `id` - The resource ID of Aggregate Compliance Pack. The value is formatted `<aggregator_id>:<aggregator_compliance_pack_id>`.
-* `status` - The status of the resource. The valid values: `CREATING`, `ACTIVE`.
+* `id` - The resource ID of Aggregate Compliance Pack. It formats as `<aggregator_id>:<aggregator_compliance_pack_id>`.
+* `aggregator_compliance_pack_id` - (String) The ID of the compliance package.
+* `status` - (String) The status of the Aggregate Compliance Pack.
 
-### Timeouts
+## Timeouts
 
-The `timeouts` block allows you to specify [timeouts](https://www.terraform.io/docs/configuration-0-11/resources.html#timeouts) for certain actions:
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
 
 * `create` - (Defaults to 1 mins) Used when create the Aggregate Compliance Pack.
 * `update` - (Defaults to 1 mins) Used when update the Aggregate Compliance Pack.
+* `delete` - (Defaults to 1 mins) Used when delete the Aggregate Compliance Pack.
 
 ## Import
 
-Cloud Config Aggregate Compliance Pack can be imported using the id, e.g.
+Cloud Config Aggregate Compliance Pack can be imported using the id, which consists of aggregator_id and aggregator_compliance_pack_id, e.g.
 
 ```shell
 $ terraform import alicloud_config_aggregate_compliance_pack.example <aggregator_id>:<aggregator_compliance_pack_id>

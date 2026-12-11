@@ -1,5 +1,5 @@
 ---
-subcategory: "Cloud Config"
+subcategory: "Cloud Config (Config)"
 layout: "alicloud"
 page_title: "Alicloud: alicloud_config_rule"
 sidebar_current: "docs-alicloud-resource-config-rule"
@@ -7,80 +7,113 @@ description: |-
   Provides a Alicloud Config Rule resource.
 ---
 
-# alicloud\_config\_rule
+# alicloud_config_rule
 
-Provides a a Alicloud Config Rule resource. Cloud Config checks the validity of resources based on rules. You can create rules to evaluate resources as needed.
-For information about Alicloud Config Rule and how to use it, see [What is Alicloud Config Rule](https://www.alibabacloud.com/help/doc-detail/154216.html).
+Provides a Config Rule resource.
 
--> **NOTE:** Available in v1.99.0+.
+For information about Config Rule and how to use it, see [What is Rule](https://www.alibabacloud.com/help/en/cloud-config/latest/api-config-2020-09-07-createconfigrule).
 
--> **NOTE:** The Cloud Config region only support `cn-shanghai` and `ap-southeast-1`.
-
--> **NOTE:** If you use custom rules, you need to create your own rule functions in advance. Please refer to the link for [Create a custom rule.](https://www.alibabacloud.com/help/en/doc-detail/127405.htm)
+-> **NOTE:** Available since v1.204.0.
 
 ## Example Usage
 
+Basic Usage
+
+This example uses the [contains-tag managed rule](https://help.aliyun.com/en/document_detail/209624.html), whose input parameters are `key` and `value`.
+
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_config_rule&exampleId=3bd93541-7a3b-d7e0-aabd-67deb758585b69c25058&activeTab=example&spm=docs.r.config_rule.0.3bd935417a&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
+
 ```terraform
-# Audit ECS instances under VPC using preset rules
-resource "alicloud_config_rule" "example" {
-  rule_name            = "instances-in-vpc"
-  source_identifier    = "ecs-instances-in-vpc"
-  source_owner         = "ALIYUN"
-  resource_types_scope = ["ACS::ECS::Instance"]
-  description          = "ecs instances in vpc"
-  input_parameters = {
-    vpcIds = "vpc-uf6gksw4ctjd******"
+terraform {
+  required_providers {
+    alicloud = {
+      source = "aliyun/alicloud"
+    }
   }
-  risk_level                = 1
-  config_rule_trigger_types = "ConfigurationItemChangeNotification"
 }
 
+resource "alicloud_config_rule" "default" {
+  description               = "Check that ECS instances have the Environment tag set to production."
+  source_owner              = "ALIYUN"
+  source_identifier         = "contains-tag"
+  risk_level                = 1
+  config_rule_trigger_types = "ConfigurationItemChangeNotification"
+  resource_types_scope      = ["ACS::ECS::Instance"]
+  rule_name                 = "contains-tag-example"
+  input_parameters = {
+    key   = "Environment"
+    value = "production"
+  }
+}
 ```
+
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_config_rule&spm=docs.r.config_rule.example&intl_lang=EN_US)
+
 ## Argument Reference
 
 The following arguments are supported:
 
-* `maximum_execution_frequency` - (Optional, Available in v1.124.1+) The frequency of the compliance evaluations, it is required if the ConfigRuleTriggerTypes value is ScheduledNotification. Valid values: `One_Hour`, `Three_Hours`, `Six_Hours`, `Twelve_Hours`, `TwentyFour_Hours`.
-* `resource_types_scope` - (Optional, Available in v1.124.1+) Resource types to be evaluated. [Alibaba Cloud services that support Cloud Config.](https://www.alibabacloud.com/help/en/doc-detail/127411.htm)
-* `config_rule_trigger_types` - (Optional, Available in v1.124.1+) The trigger type of the rule. Valid values: `ConfigurationItemChangeNotification`: The rule is triggered upon configuration changes. `ScheduledNotification`: The rule is triggered as scheduled.
-* `exclude_resource_ids_scope` - (Optional, Available in v1.124.1+) The rule monitors excluded resource IDs, multiple of which are separated by commas, only applies to rules created based on managed rules, custom rule this field is empty.
-* `region_ids_scope` - (Optional, Available in v1.124.1+) The rule monitors region IDs, separated by commas, only applies to rules created based on managed rules.
-* `resource_group_ids_scope` - (Optional, Available in v1.124.1+) The rule monitors resource group IDs, separated by commas, only applies to rules created based on managed rules.
-* `tag_key_scope` - (Optional, Available in v1.124.1+) The rule monitors the tag key, only applies to rules created based on managed rules.
-* `tag_value_scope` - (Optional, Available in v1.124.1+) The rule monitors the tag value, use with the `tag_key_scope` options. only applies to rules created based on managed rules.
-* `rule_name` - (Required, ForceNew) The name of the Config Rule. 
-* `description` - (Optional) The description of the Config Rule.
-* `risk_level` - (Required) The risk level of the Config Rule. Valid values: `1`: Critical ,`2`: Warning , `3`: Info.
-* `source_owner` - (Required, ForceNew) Specifies whether you or Alibaba Cloud owns and manages the rule. Valid values: `CUSTOM_FC`: The rule is a custom rule and you own the rule. `ALIYUN`: The rule is a managed rule and Alibaba Cloud owns the rule.
-* `source_identifier` - (Required, ForceNew) The identifier of the rule. For a managed rule, the value is the identifier of the managed rule. For a custom rule, the value is the ARN of the custom rule. Using managed rules, refer to [List of Managed rules.](https://www.alibabacloud.com/help/en/doc-detail/127404.htm)
-* `input_parameters` - (Optional) Threshold value for managed rule triggering. 
-* `source_detail_message_type` - (Optional, Deprecated) Field `source_detail_message_type` has been deprecated from provider version 1.124.1. New field `config_rule_trigger_types` instead.
-* `source_maximum_execution_frequency` - (Optional, Deprecated) Field `source_maximum_execution_frequency` has been deprecated from provider version 1.124.1. New field `maximum_execution_frequency` instead.
-* `scope_compliance_resource_types` - (Optional, Deprecated) Field `scope_compliance_resource_types` has been deprecated from provider version 1.124.1. New field `resource_types_scope` instead.
-* `multi_account` - (Optional, Removed) Field `multi_account` has been removed from provider version 1.124.1. 
-* `member_id` - (Optional, Removed) Field `member_id` has been removed from provider version 1.124.1. 
-* `scope_compliance_resource_id` - (Optional, Removed) Field `scope_compliance_resource_id` has been removed from provider version 1.124.1. 
-* `status` - (Optional, Available in v1.145.0+) The rule status. The valid values: `ACTIVE`, `INACTIVE`.
+* `config_rule_trigger_types` - (Optional, Computed, String) The trigger type of the rule. Specify exactly one of this argument and the deprecated `source_detail_message_type`. Valid values: `ConfigurationItemChangeNotification` for configuration changes, `ScheduledNotification` for scheduled evaluations, and `ConfigurationItemChangeNotification,ScheduledNotification` to enable both triggers.
+* `description` - (Optional, String) The description of the rule.
+* `exclude_resource_ids_scope` - (Optional, String) The rule monitors excluded resource IDs, multiple of which are separated by commas, only applies to rules created based on managed rules, , custom rule this field is empty.
+* `input_parameters` - (Optional, Map) The settings of the input parameters for the rule.
+* `maximum_execution_frequency` - (Optional, Computed, String) The interval between scheduled evaluations. Set this argument when `config_rule_trigger_types` includes `ScheduledNotification`. It conflicts with the deprecated `source_maximum_execution_frequency`. Valid values: `One_Hour`, `Three_Hours`, `Six_Hours`, `Twelve_Hours`, `TwentyFour_Hours`. It has no effect for a rule triggered only by configuration changes.
+* `region_ids_scope` - (Optional, String) The rule monitors region IDs, separated by commas, only applies to rules created based on managed rules.
+* `resource_group_ids_scope` - (Optional, String) The rule monitors resource group IDs, separated by commas, only applies to rules created based on managed rules.
+* `resource_types_scope` - (Optional, Computed, List) The resource types to evaluate, such as `["ACS::ECS::Instance"]`. Specify exactly one of this argument and the deprecated `scope_compliance_resource_types`, which accepts a comma-separated string.
+* `risk_level` - (Required, Int) The risk level of the resources that are not compliant with the rule. Valid values:  `1`: critical `2`: warning `3`: info
+* `rule_name` - (Required, ForceNew, String) The name of the rule.
+* `source_identifier` - (Required, ForceNew, String) The identifier of the rule.  For a managed rule, the value is the name of the managed rule. For a custom rule, the value is the ARN of the custom rule.
+* `source_owner` - (Required, ForceNew, String) Specifies whether you or Alibaba Cloud owns and manages the rule. Valid values:  `CUSTOM_FC`: The rule is a custom rule and you own the rule. `ALIYUN`: The rule is a managed rule and Alibaba Cloud owns the rule
+* `status` - (Optional, Computed, String) The desired state of the rule. Valid values: `ACTIVE` to enable the rule, and `INACTIVE` to disable it. If omitted, Terraform reads the current state. `EVALUATING` and `DELETING_RESULTS` are service-reported states, not configurable targets.
+* `tag_key_scope` - (Optional, String) The rule monitors the tag key, only applies to rules created based on managed rules.
+* `tag_value_scope` - (Optional, String) The rule monitors the tag value, only applies to rules created based on managed rules.
+
+The following arguments will be discarded. Please use new fields as soon as possible:
+
+* `source_detail_message_type` - (Deprecated, String) Field `source_detail_message_type` has been deprecated from provider version 1.124.1. New field `config_rule_trigger_types` instead.
+* `source_maximum_execution_frequency` - (Deprecated, String) Field `source_maximum_execution_frequency` has been deprecated from provider version 1.124.1. New field `maximum_execution_frequency` instead.
+* `scope_compliance_resource_types` - (Deprecated, String) Field `scope_compliance_resource_types` has been deprecated from provider version 1.124.1. New field `resource_types_scope` instead.
 
 ## Attributes Reference
 
 The following attributes are exported:
 
-* `id` - This ID of the Config Rule.  
+* `id` - The `key` of the resource supplied above.
+* `account_id` - (Int) The ID of Alicloud account.
+* `compliance` - compliance information.
+* `compliance_pack_id` - (String) Compliance Package ID.
+* `config_rule_arn` - (String) config rule arn.
+* `config_rule_id` - (String) The ID of the rule.
+* `create_time` - (Int) The timestamp when the rule was created.
+* `event_source` - (String) The event source of the rule.
+* `modified_timestamp` - (Int) The timestamp when the rule was last modified.
 
-### Timeouts
+---
 
--> **NOTE:** Available in v1.124.1.
+### `compliance`
 
-The `timeouts` block allows you to specify [timeouts](https://www.terraform.io/docs/configuration-0-11/resources.html#timeouts) for certain actions:
+The compliance supports the following attributes:
 
-* `create` - (Defaults to 10 mins) Used when create the Config Rule.
-* `update` - (Defaults to 10 mins) Used when update the Config Rule.
+* `compliance_type` - (String) The type of compliance. Valid values: `COMPLIANT`, `NON_COMPLIANT`, `NOT_APPLICABLE`, `INSUFFICIENT_DATA`.
+* `count` - (Int) The count of compliance.
+
+## Timeouts
+
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
+
+* `create` - (Defaults to 5 mins) Used when create the Rule.
+* `delete` - (Defaults to 10 mins) Used when delete the Rule.
+* `update` - (Defaults to 5 mins) Used when update the Rule.
 
 ## Import
 
-Alicloud Config Rule can be imported using the id, e.g.
+Config Rule can be imported using the id, e.g.
 
 ```shell
-$ terraform import alicloud_config_rule.this cr-ed4bad756057********
+$ terraform import alicloud_config_rule.example <id>
 ```

@@ -2,22 +2,27 @@
 subcategory: "VPC"
 layout: "alicloud"
 page_title: "Alicloud: alicloud_vpc_traffic_mirror_filter_ingress_rule"
-sidebar_current: "docs-alicloud-resource-vpc-traffic-mirror-filter-ingress-rule"
 description: |-
   Provides a Alicloud VPC Traffic Mirror Filter Ingress Rule resource.
 ---
 
-# alicloud\_vpc\_traffic\_mirror\_filter\_ingress\_rule
+# alicloud_vpc_traffic_mirror_filter_ingress_rule
 
-Provides a VPC Traffic Mirror Filter Ingress Rule resource.
+Provides a VPC Traffic Mirror Filter Ingress Rule resource. Traffic mirror entry rule.
 
 For information about VPC Traffic Mirror Filter Ingress Rule and how to use it, see [What is Traffic Mirror Filter Ingress Rule](https://www.alibabacloud.com/help/doc-detail/261357.htm).
 
--> **NOTE:** Available in v1.141.0+.
+-> **NOTE:** Available since v1.141.0.
 
 ## Example Usage
 
 Basic Usage
+
+<div style="display: block;margin-bottom: 40px;"><div class="oics-button" style="float: right;position: absolute;margin-bottom: 10px;">
+  <a href="https://api.aliyun.com/terraform?resource=alicloud_vpc_traffic_mirror_filter_ingress_rule&exampleId=f8be62fc-aaf9-7f20-e348-7d0002369eccec005f8b&activeTab=example&spm=docs.r.vpc_traffic_mirror_filter_ingress_rule.0.f8be62fcaa&intl_lang=EN_US" target="_blank">
+    <img alt="Open in AliCloud" src="https://img.alicdn.com/imgextra/i1/O1CN01hjjqXv1uYUlY56FyX_!!6000000006049-55-tps-254-36.svg" style="max-height: 44px; max-width: 100%;">
+  </a>
+</div></div>
 
 ```terraform
 resource "alicloud_vpc_traffic_mirror_filter" "example" {
@@ -27,48 +32,60 @@ resource "alicloud_vpc_traffic_mirror_filter" "example" {
 resource "alicloud_vpc_traffic_mirror_filter_ingress_rule" "example" {
   traffic_mirror_filter_id = alicloud_vpc_traffic_mirror_filter.example.id
   priority                 = "1"
-  rule_action              = "accept"
+  action                   = "accept"
   protocol                 = "UDP"
   destination_cidr_block   = "10.0.0.0/24"
   source_cidr_block        = "10.0.0.0/24"
   destination_port_range   = "1/120"
   source_port_range        = "1/120"
 }
-
 ```
+
+📚 Need more examples? [VIEW MORE EXAMPLES](https://api.aliyun.com/terraform?activeTab=sample&source=Sample&sourcePath=OfficialSample:alicloud_vpc_traffic_mirror_filter_ingress_rule&spm=docs.r.vpc_traffic_mirror_filter_ingress_rule.example&intl_lang=EN_US)
 
 ## Argument Reference
 
 The following arguments are supported:
 
-* `dry_run` - (Optional) Whether to pre-check this request only. Default to: `false`
-* `destination_cidr_block` - (Optional) The destination CIDR block of the inbound traffic.
-* `destination_port_range` - (Optional) The destination CIDR block of the inbound traffic. Valid values: `1` to `65535`. Separate the first port and last port with a forward slash (/), for example, `1/200` or `80/80`. A value of `-1/-1` indicates that all ports are available. Therefore, do not set the value to `-1/-1`. **NOTE:** When `protocol` is `ICMP`, this parameter is invalid.
-* `priority` - (Optional) The priority of the inbound rule. A smaller value indicates a higher priority. The maximum value is `10`, which indicates that you can configure at most 10 inbound rules for a filter.
-* `protocol` - (Optional) The transport protocol used by inbound traffic that needs to be mirrored. Valid values: `ALL`, `ICMP`, `TCP`, `UDP`.
-* `rule_action` - (Optional) The collection policy of the inbound rule. Valid values: `accept` or `drop`. `accept`: collects network traffic. `drop`: does not collect network traffic.
-* `source_cidr_block` - (Optional) The source CIDR block of the inbound traffic.
-* `source_port_range` - (Optional) The source port range of the inbound traffic. Valid values: `1` to `65535`. Separate the first port and last port with a forward slash (/), for example, `1/200` or `80/80`. A value of `-1/-1` indicates that all ports are available. Therefore, do not set the value to `-1/-1`. **NOTE:** When `protocol` is `ICMP`, this parameter is invalid.
-* `traffic_mirror_filter_id` - (Optional) The ID of the filter.
+* `action` - (Optional, Computed, String, Available since v1.211.0) The collection policy of the inbound rule. Valid values: `accept` or `drop`. `accept`: collects network traffic. `drop`: does not collect network traffic. Exactly one of `action`, `rule_action` must be specified.
+* `destination_cidr_block` - (Required, String) The destination CIDR block of the inbound traffic.
+* `destination_port_range` - (Optional, Computed, String) The destination CIDR block of the inbound traffic. Valid values: `1` to `65535`. Separate the first port and last port with a forward slash (/), for example, `1/200` or `80/80`. A value of `-1/-1` indicates that all ports are available. Therefore, do not set the value to `-1/-1`.
+
+  -> **NOTE:** When `protocol` is `ICMP`, this parameter is invalid.
+* `dry_run` - (Optional, Bool) Whether to PreCheck this request only. Value:
+  - **true**: sends a check request and does not create inbound or outbound rules. Check items include whether required parameters are filled in, request format, and restrictions. If the check fails, the corresponding error is returned. If the check passes, the error code `DryRunOperation` is returned.
+  - **false** (default): Sends a normal request and directly creates an inbound or outbound direction rule after checking.
+* `priority` - (Required, Int) The priority of the inbound rule. A smaller value indicates a higher priority. The maximum value is `10`, which indicates that you can configure at most 10 inbound rules for a filter.
+* `protocol` - (Required, String) The transport protocol used by inbound traffic that needs to be mirrored. Valid values: `ALL`, `ICMP`, `TCP`, `UDP`.
+* `source_cidr_block` - (Required, String) The source CIDR block of the inbound traffic.
+* `source_port_range` - (Optional, Computed, String) The source port range of the inbound traffic. Valid values: `1` to `65535`. Separate the first port and last port with a forward slash (/), for example, `1/200` or `80/80`. A value of `-1/-1` indicates that all ports are available. Therefore, do not set the value to `-1/-1`.
+
+  -> **NOTE:** When `protocol` is `ICMP`, this parameter is invalid.
+* `traffic_mirror_filter_id` - (Required, ForceNew, String) The ID of the filter.
+
+The following arguments will be discarded. Please use new fields as soon as possible:
+
+* `rule_action` - (Deprecated since v1.211.0, String). Field `rule_action` has been deprecated from provider version 1.211.0. New field `action` instead. Valid values: `accept`, `drop`.
 
 ## Attributes Reference
 
 The following attributes are exported:
 
-* `id` - The ID of the rule. The value formats as `<traffic_mirror_filter_id>:<traffic_mirror_filter_ingress_rule_id>`.
-* `status` - The state of the inbound rule. Valid values:`Creating`, `Created`, `Modifying` and `Deleting`.
-* `traffic_mirror_filter_ingress_rule_id` - The ID of the inbound rule.
+* `id` - The ID of the resource supplied above.The value is formulated as `<traffic_mirror_filter_id>:<traffic_mirror_filter_ingress_rule_id>`.
+* `status` - (String) The state of the inbound rule. `Creating`, `Created`, `Modifying` and `Deleting`.
+* `traffic_mirror_filter_ingress_rule_id` - (String) The ID of the outbound rule.
 
-### Timeouts
+## Timeouts
 
-The `timeouts` block allows you to specify [timeouts](https://www.terraform.io/docs/configuration-0-11/resources.html#timeouts) for certain actions:
+The `timeouts` block allows you to specify [timeouts](https://developer.hashicorp.com/terraform/language/resources/configure#define-operation-timeouts) for certain actions:
 
-* `create` - (Defaults to 1 mins) Used when create the Traffic Mirror Filter Ingress Rule.
-* `update` - (Defaults to 1 mins) Used when update the Traffic Mirror Filter Ingress Rule.
+* `create` - (Defaults to 5 mins) Used when create the Traffic Mirror Filter Ingress Rule.
+* `delete` - (Defaults to 5 mins) Used when delete the Traffic Mirror Filter Ingress Rule.
+* `update` - (Defaults to 5 mins) Used when update the Traffic Mirror Filter Ingress Rule.
 
 ## Import
 
-VPC Traffic Mirror Filter Ingress Rule can be imported using the id, e.g.
+VPC Traffic Mirror Filter Ingress Rule can be imported using the id, which consists of traffic_mirror_filter_id and traffic_mirror_filter_ingress_rule_id, e.g.
 
 ```shell
 $ terraform import alicloud_vpc_traffic_mirror_filter_ingress_rule.example <traffic_mirror_filter_id>:<traffic_mirror_filter_ingress_rule_id>

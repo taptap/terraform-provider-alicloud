@@ -7,11 +7,11 @@ description: |-
   Provides a list of Privatelink Vpc Endpoint Connections to the user.
 ---
 
-# alicloud\_privatelink\_vpc\_endpoint\_connections
+# alicloud_privatelink_vpc_endpoint_connections
 
 This data source provides the Privatelink Vpc Endpoint Connections of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.110.0+.
+-> **NOTE:** Available since v1.110.0.
 
 ## Example Usage
 
@@ -32,19 +32,28 @@ output "first_privatelink_vpc_endpoint_connection_id" {
 
 The following arguments are supported:
 
-* `endpoint_id` - (Optional, ForceNew) The ID of the Vpc Endpoint.
-* `endpoint_owner_id` - (Optional, ForceNew) The endpoint owner id.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
-* `service_id` - (Required, ForceNew) The ID of the Vpc Endpoint Service.
-* `status` - (Optional, ForceNew) The status of Vpc Endpoint Connection. Valid Values: `Connected`, `Connecting`, `Deleted`, `Deleting`, `Disconnected`, `Disconnecting`, `Pending` and `ServiceDeleted`.
+* `endpoint_id` - (Optional, String) The ID of the Vpc Endpoint.
+* `endpoint_owner_id` - (Optional, Int) The endpoint owner id.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
+* `service_id` - (Required, String) The ID of the Vpc Endpoint Service.
+* `status` - (Optional, String) The status of Vpc Endpoint Connection. Valid Values: `Connected`, `Connecting`, `Deleted`, `Deleting`, `Disconnected`, `Disconnecting`, `Pending` and `ServiceDeleted`.
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `ids` - A list of Vpc Endpoint Connection IDs.
-* `connections` - A list of Privatelink Vpc Endpoint Connections. Each element contains the following attributes:
-	* `bandwidth` - The Bandwidth.
-	* `endpoint_id` - The ID of the Vpc Endpoint.
-	* `id` - The ID of the Vpc Endpoint Connection.
-	* `status` - The status of Vpc Endpoint Connection.
+* `ids` - (List) A list of Vpc Endpoint Connection IDs.
+* `connections` - A list of Privatelink Vpc Endpoint Connections.
+
+---
+
+### `connections`
+
+The connections supports the following attributes:
+
+* `bandwidth` - (Int) The Bandwidth.
+* `traffic_control_mode` - (String) The traffic control mode of the endpoint connection.
+* `endpoint_id` - (String) The ID of the Vpc Endpoint.
+* `endpoint_owner_id` - (Int) The owner ID of the endpoint.
+* `id` - (String) The ID of the Vpc Endpoint Connection.
+* `status` - (String) The status of Vpc Endpoint Connection.

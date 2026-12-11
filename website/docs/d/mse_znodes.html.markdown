@@ -7,11 +7,11 @@ description: |-
   Provides a list of Mse Znodes to the user.
 ---
 
-# alicloud\_mse\_znodes
+# alicloud_mse_znodes
 
 This data source provides the Mse Znodes of the current Alibaba Cloud user.
 
--> **NOTE:** Available in v1.162.0+.
+-> **NOTE:** Available since v1.162.0.
 
 ## Example Usage
 
@@ -41,22 +41,29 @@ output "mse_znode_id_2" {
 
 The following arguments are supported:
 
-* `accept_language` - (Optional, ForceNew) The language type of the returned information. Valid values: `zh` or `en`.
-* `ids` - (Optional, ForceNew, Computed)  A list of Znode IDs.
-* `name_regex` - (Optional, ForceNew) A regex string to filter results by Znode name.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
-* `cluster_id` - (Required, ForceNew) The ID of the Cluster.
-* `path` - (Required, ForceNew) The Node path.
+* `accept_language` - (Optional, String) The language type of the returned information. Valid values: `zh` or `en`.
+* `ids` - (Optional, Computed, List)  A list of Znode IDs.
+* `name_regex` - (Optional, String) A regex string to filter results by Znode name.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
+* `cluster_id` - (Required, String) The ID of the Cluster.
+* `path` - (Required, String) The Node path.
 
-## Argument Reference
+## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `names` - A list of Znode names.
-* `znodes` - A list of Mse Znodes. Each element contains the following attributes:
-	* `cluster_id` - The ID of the Cluster.
-	* `data` - The Node data.
-	* `dir` - Node list information, the value is as follows:
-	* `id` - The ID of the Znode. The value formats as `<cluster_id>:<path>`.
-	* `path` - The Node path.
-	* `znode_name` - The Node name.
+* `names` - (List) A list of Znode names.
+* `znodes` - A list of Mse Znodes.
+
+---
+
+### `znodes`
+
+The znodes supports the following attributes:
+
+* `cluster_id` - (String) The ID of the Cluster.
+* `data` - (String) The Node data.
+* `dir` - (Bool) Node list information, the value is as follows:
+* `id` - (String) The ID of the Znode. The value formats as `<cluster_id>:<path>`.
+* `path` - (String) The Node path.
+* `znode_name` - (String) The Node name.

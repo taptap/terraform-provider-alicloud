@@ -1,5 +1,5 @@
 ---
-subcategory: "Classic Load Balancer (CLB)"
+subcategory: "Classic Load Balancer (SLB)"
 layout: "alicloud"
 page_title: "Alicloud: alicloud_slb_rules"
 sidebar_current: "docs-alicloud-datasource-slb-rules"
@@ -7,13 +7,15 @@ description: |-
     Provides a list of server load balancer rules to the user.
 ---
 
-# alicloud\_slb_rules
+# alicloud_slb_rules
 
 This data source provides the rules associated with a server load balancer listener.
 
+-> **NOTE:** Available since v1.15.0.
+
 ## Example Usage
 
-```
+```terraform
 variable "name" {
   default = "slbrulebasicconfig"
 }
@@ -29,15 +31,15 @@ resource "alicloud_vpc" "default" {
 }
 
 resource "alicloud_vswitch" "default" {
-  vpc_id            = alicloud_vpc.default.id
-  cidr_block        = "172.16.0.0/16"
-  zone_id           = data.alicloud_zones.default.zones.0.id
-  vswitch_name      = var.name
+  vpc_id       = alicloud_vpc.default.id
+  cidr_block   = "172.16.0.0/16"
+  zone_id      = data.alicloud_zones.default.zones.0.id
+  vswitch_name = var.name
 }
 
 resource "alicloud_slb_load_balancer" "default" {
   load_balancer_name = var.name
-  vswitch_id = alicloud_vswitch.default.id
+  vswitch_id         = alicloud_vswitch.default.id
 }
 
 resource "alicloud_slb_listener" "default" {
@@ -76,21 +78,28 @@ output "first_slb_rule_id" {
 
 The following arguments are supported:
 
-* `load_balancer_id` - ID of the SLB with listener rules.
-* `frontend_port` - SLB listener port.
-* `ids` - (Optional) A list of rules IDs to filter results.
-* `name_regex` - (Optional) A regex string to filter results by rule name.
-* `output_file` - (Optional) File name where to save data source results (after running `terraform plan`).
+* `load_balancer_id` - (Required, String) ID of the SLB with listener rules.
+* `frontend_port` - (Required, Int) SLB listener port.
+* `ids` - (Optional, Computed, List) A list of rules IDs to filter results.
+* `name_regex` - (Optional, String) A regex string to filter results by rule name.
+* `output_file` - (Optional, String) File name where to save data source results (after running `terraform plan`).
 
 ## Attributes Reference
 
 The following attributes are exported in addition to the arguments listed above:
 
-* `ids` - A list of SLB listener rules IDs.
-* `names` - A list of SLB listener rules names.
-* `slb_rules` - A list of SLB listener rules. Each element contains the following attributes:
-  * `id` - Rule ID.
-  * `name` - Rule name.
-  * `domain` - Domain name in the HTTP request where the rule applies (e.g. "*.aliyun.com").
-  * `url` - Path in the HTTP request where the rule applies (e.g. "/image").
-  * `server_group_id` - ID of the linked VServer group.
+* `ids` - (List) A list of SLB listener rules IDs.
+* `names` - (List) A list of SLB listener rules names.
+* `slb_rules` - A list of SLB listener rules.
+
+---
+
+### `slb_rules`
+
+The slb_rules supports the following attributes:
+
+* `id` - (String) Rule ID.
+* `name` - (String) Rule name.
+* `domain` - (String) Domain name in the HTTP request where the rule applies (e.g. "*.aliyun.com").
+* `url` - (String) Path in the HTTP request where the rule applies (e.g. "/image").
+* `server_group_id` - (String) ID of the linked VServer group.
