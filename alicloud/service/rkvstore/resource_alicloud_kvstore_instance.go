@@ -1,6 +1,7 @@
 package rkvstore
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -20,6 +21,7 @@ import (
 	"github.com/aliyun/terraform-provider-alicloud/alicloud/tags"
 	"github.com/aliyun/terraform-provider-alicloud/alicloud/validators"
 	"github.com/hashicorp/go-cty/cty"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/retry"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
@@ -27,12 +29,29 @@ import (
 
 func ResourceAliCloudKvstoreInstance() *schema.Resource {
 	return &schema.Resource{
-		Create: ResourceAliCloudKvstoreInstanceCreate,
-		Read:   ResourceAliCloudKvstoreInstanceRead,
-		Update: ResourceAliCloudKvstoreInstanceUpdate,
-		Delete: ResourceAliCloudKvstoreInstanceDelete,
+		Create:        ResourceAliCloudKvstoreInstanceCreate,
+		Read:          ResourceAliCloudKvstoreInstanceRead,
+		Update:        ResourceAliCloudKvstoreInstanceUpdate,
+		Delete:        ResourceAliCloudKvstoreInstanceDelete,
+		CustomizeDiff: kvstoreBackupLogDiff,
 		Importer: &schema.ResourceImporter{
-			State: schema.ImportStatePassthrough,
+			State: func(d *schema.ResourceData, meta interface{}) ([]*schema.ResourceData, error) {
+				// force_upgrade and order_type are operation-intent parameters
+				// of ModifyInstanceSpec that no read API returns, so Read cannot
+				// backfill them. Seed the schema defaults so imported state
+				// matches the state of a resource created with an unmodified
+				// config; the values survive the post-import Read refresh.
+				// Reuse the schema Defaults instead of repeating the literals
+				// so the two stay in sync.
+				r := ResourceAliCloudKvstoreInstance()
+				if err := d.Set("force_upgrade", r.Schema["force_upgrade"].Default); err != nil {
+					return nil, err
+				}
+				if err := d.Set("order_type", r.Schema["order_type"].Default); err != nil {
+					return nil, err
+				}
+				return []*schema.ResourceData{d}, nil
+			},
 		},
 		Timeouts: &schema.ResourceTimeout{
 			Create: schema.DefaultTimeout(20 * time.Minute),
@@ -40,6 +59,7 @@ func ResourceAliCloudKvstoreInstance() *schema.Resource {
 			Delete: schema.DefaultTimeout(20 * time.Minute),
 		},
 		ValidateRawResourceConfigFuncs: []schema.ValidateRawResourceConfigFunc{
+			warnKvstoreCommunityBackupLog,
 			validation.PreferWriteOnlyAttribute(cty.GetAttrPath("password"), cty.GetAttrPath("password_wo")),
 			validation.PreferWriteOnlyAttribute(cty.GetAttrPath("kms_encrypted_password"), cty.GetAttrPath("password_wo")),
 		},
@@ -162,8 +182,8 @@ func ResourceAliCloudKvstoreInstance() *schema.Resource {
 			"enable_backup_log": {
 				Type:         schema.TypeInt,
 				Optional:     true,
+				Computed:     true,
 				ValidateFunc: validators.IntInSlice([]int{0, 1}),
-				Default:      0,
 			},
 			"end_time": {
 				Type:     schema.TypeString,
@@ -288,6 +308,7 @@ func ResourceAliCloudKvstoreInstance() *schema.Resource {
 			"private_connection_prefix": {
 				Type:     schema.TypeString,
 				Optional: true,
+				Computed: true,
 			},
 			"private_connection_port": {
 				Type:     schema.TypeString,
@@ -700,6 +721,38 @@ func ResourceAliCloudKvstoreInstanceCreate(d *schema.ResourceData, meta interfac
 	return ResourceAliCloudKvstoreInstanceUpdate(d, meta)
 }
 
+// kvstorePrivateEndpoint resolves the primary private (VPC) endpoint from
+// DescribeDBInstanceNetInfo output: DBInstanceNetType 2 and not a slave proxy
+// endpoint, the same selector used to read and modify the private connection.
+// Cluster instances expose both the proxy master endpoint and a direct
+// connection endpoint as VPC entries; prefer the non-direct (proxy master)
+// endpoint, since private connection prefix/port updates target it, and fall
+// back to the last remaining candidate when no proxy endpoint is present.
+func kvstorePrivateEndpoint(netInfoList []interface{}) (connectionString string, port string) {
+	var fallbackConnectionString, fallbackPort string
+	for _, netInfo := range netInfoList {
+		netInfoArg := netInfo.(map[string]interface{})
+		if fmt.Sprint(netInfoArg["DBInstanceNetType"]) != "2" {
+			continue
+		}
+		if _, ok := netInfoArg["IsSlaveProxy"]; ok {
+			continue
+		}
+		fallbackConnectionString = fmt.Sprint(netInfoArg["ConnectionString"])
+		fallbackPort = fmt.Sprint(netInfoArg["Port"])
+		if fmt.Sprint(netInfoArg["DirectConnection"]) == "1" {
+			continue
+		}
+		connectionString = fallbackConnectionString
+		port = fallbackPort
+	}
+	if connectionString == "" {
+		connectionString = fallbackConnectionString
+		port = fallbackPort
+	}
+	return
+}
+
 func ResourceAliCloudKvstoreInstanceRead(d *schema.ResourceData, meta interface{}) error {
 	client := meta.(*connectivity.AliyunClient)
 	r_kvstoreService := R_kvstoreService{client}
@@ -728,12 +781,14 @@ func ResourceAliCloudKvstoreInstanceRead(d *schema.ResourceData, meta interface{
 			d.Set("enable_public", true)
 			d.Set("connection_string", netInfoArg["ConnectionString"])
 		}
-
-		if fmt.Sprint(netInfoArg["DBInstanceNetType"]) == "2" {
-			if _, ok := netInfoArg["IsSlaveProxy"]; !ok {
-				d.Set("private_connection_port", netInfoArg["Port"])
-			}
-		}
+	}
+	// Refreshing the live private endpoint into the state keeps a prefix or port
+	// that drifted from the configuration (e.g. a rejected
+	// ModifyDBInstanceConnectionString) visible in the next plan instead of an
+	// invisible "No changes".
+	if privateConnectionString, privatePort := kvstorePrivateEndpoint(netInfoList); privateConnectionString != "" {
+		d.Set("private_connection_prefix", strings.SplitN(privateConnectionString, ".", 2)[0])
+		d.Set("private_connection_port", privatePort)
 	}
 
 	d.Set("bandwidth", object["Bandwidth"])
@@ -813,6 +868,7 @@ func ResourceAliCloudKvstoreInstanceRead(d *schema.ResourceData, meta interface{
 	}
 	d.Set("backup_period", strings.Split(describeBackupPolicyObject.PreferredBackupPeriod, ","))
 	d.Set("backup_time", describeBackupPolicyObject.PreferredBackupTime)
+	d.Set("enable_backup_log", describeBackupPolicyObject.EnableBackupLog)
 
 	describeSecurityGroupConfigurationObject, err := r_kvstoreService.DescribeSecurityGroupConfiguration(d.Id())
 	if err != nil {
@@ -1334,21 +1390,26 @@ func ResourceAliCloudKvstoreInstanceUpdate(d *schema.ResourceData, meta interfac
 
 	}
 
-	update = false
-	modifyBackupPolicyReq := r_kvstore.CreateModifyBackupPolicyRequest()
-	modifyBackupPolicyReq.InstanceId = d.Id()
-	if d.HasChange("backup_period") {
-		update = true
-	}
-	modifyBackupPolicyReq.PreferredBackupPeriod = convert.ConvertListToCommaSeparate(d.Get("backup_period").(*schema.Set).List())
-	if d.HasChange("backup_time") {
-		update = true
-	}
-	modifyBackupPolicyReq.PreferredBackupTime = d.Get("backup_time").(string)
-	if update {
-		if _, ok := d.GetOk("enable_backup_log"); ok {
-			modifyBackupPolicyReq.EnableBackupLog = requests.NewInteger(d.Get("enable_backup_log").(int))
+	modifyBackupPolicyReq := kvstoreBackupPolicyRequest(d)
+	if modifyBackupPolicyReq != nil && d.IsNewResource() {
+		// ModifyBackupPolicy requires both schedule fields. The create path
+		// reaches here without a Read, so an omitted backup_period/backup_time
+		// is still empty; read the instance's effective schedule so this call
+		// changes only the flag.
+		if modifyBackupPolicyReq.PreferredBackupPeriod == "" || modifyBackupPolicyReq.PreferredBackupTime == "" {
+			describeBackupPolicyObject, err := r_kvstoreService.DescribeBackupPolicy(d.Id())
+			if err != nil {
+				return errs.WrapError(err)
+			}
+			if modifyBackupPolicyReq.PreferredBackupPeriod == "" {
+				modifyBackupPolicyReq.PreferredBackupPeriod = describeBackupPolicyObject.PreferredBackupPeriod
+			}
+			if modifyBackupPolicyReq.PreferredBackupTime == "" {
+				modifyBackupPolicyReq.PreferredBackupTime = describeBackupPolicyObject.PreferredBackupTime
+			}
 		}
+	}
+	if modifyBackupPolicyReq != nil {
 		raw, err := client.WithRKvstoreClient(func(r_kvstoreClient *r_kvstore.Client) (interface{}, error) {
 			return r_kvstoreClient.ModifyBackupPolicy(modifyBackupPolicyReq)
 		})
@@ -1359,6 +1420,32 @@ func ResourceAliCloudKvstoreInstanceUpdate(d *schema.ResourceData, meta interfac
 		stateConf := helper.BuildStateConf([]string{}, []string{"Normal"}, d.Timeout(schema.TimeoutUpdate), 60*time.Second, r_kvstoreService.KvstoreInstanceStateRefreshFunc(d.Id(), []string{}))
 		if _, err := stateConf.WaitForState(); err != nil {
 			return errs.WrapErrorf(err, errs.IdMsg, d.Id())
+		}
+		// The state wait above only watches the instance status, which a
+		// backup-policy-only change does not touch, so it can return well
+		// before DescribeBackupPolicy reflects the new schedule. A post-apply
+		// Read then copies the stale (possibly empty) schedule over the
+		// configured values. Wait for DescribeBackupPolicy to echo the values
+		// this call sent; if the echo never arrives, surface the mismatch
+		// instead of silently persisting the stale policy.
+		if err := kvstoreWaitForEcho(5*time.Minute, func() error {
+			describeBackupPolicyObject, err := r_kvstoreService.DescribeBackupPolicy(d.Id())
+			if err != nil {
+				return err
+			}
+			if modifyBackupPolicyReq.PreferredBackupTime != "" && describeBackupPolicyObject.PreferredBackupTime != modifyBackupPolicyReq.PreferredBackupTime {
+				return fmt.Errorf("backup time expected %s but got %s: %w", modifyBackupPolicyReq.PreferredBackupTime, describeBackupPolicyObject.PreferredBackupTime, kvstoreEchoPending)
+			}
+			if modifyBackupPolicyReq.PreferredBackupPeriod != "" && !sameBackupPeriod(modifyBackupPolicyReq.PreferredBackupPeriod, describeBackupPolicyObject.PreferredBackupPeriod) {
+				return fmt.Errorf("backup period expected %s but got %s: %w", modifyBackupPolicyReq.PreferredBackupPeriod, describeBackupPolicyObject.PreferredBackupPeriod, kvstoreEchoPending)
+			}
+			// Only wait for the flag when this request actually sent it, including an explicit 0.
+			if sent := modifyBackupPolicyReq.EnableBackupLog; sent.HasValue() && requests.NewInteger(describeBackupPolicyObject.EnableBackupLog) != sent {
+				return fmt.Errorf("enable backup log expected %s but got %d: %w", sent, describeBackupPolicyObject.EnableBackupLog, kvstoreEchoPending)
+			}
+			return nil
+		}); err != nil {
+			return errs.WrapErrorf(err, errs.DefaultErrorMsg, d.Id(), "DescribeBackupPolicy", errs.AlibabaCloudSdkGoERROR)
 		}
 	}
 	update = false
@@ -1419,30 +1506,86 @@ func ResourceAliCloudKvstoreInstanceUpdate(d *schema.ResourceData, meta interfac
 		}
 	}
 	update = false
-	modifyDBInstanceConnectionStringReq := r_kvstore.CreateModifyDBInstanceConnectionStringRequest()
-	modifyDBInstanceConnectionStringReq.DBInstanceId = d.Id()
-	if d.HasChange("private_connection_prefix") {
-		update = true
-		modifyDBInstanceConnectionStringReq.NewConnectionString = d.Get("private_connection_prefix").(string)
-	}
-	if d.HasChange("private_connection_port") {
-		update = true
-		modifyDBInstanceConnectionStringReq.Port = d.Get("private_connection_port").(string)
-	}
-	modifyDBInstanceConnectionStringReq.IPType = "Private"
-	if update {
-		object, err := r_kvstoreService.DescribeKvstoreInstance(d.Id())
-		modifyDBInstanceConnectionStringReq.CurrentConnectionString = fmt.Sprint(object["ConnectionDomain"])
-		raw, err := client.WithRKvstoreClient(func(r_kvstoreClient *r_kvstore.Client) (interface{}, error) {
-			return r_kvstoreClient.ModifyDBInstanceConnectionString(modifyDBInstanceConnectionStringReq)
-		})
-		logs.AddDebug(modifyDBInstanceConnectionStringReq.GetActionName(), raw)
+	if d.HasChanges("private_connection_prefix", "private_connection_port") {
+		// R-kvstore rejects a ModifyDBInstanceConnectionString request whose prefix or
+		// port equals the current net values with InvalidConnectionStringOrPort.Duplicate,
+		// so HasChange alone is not enough to decide whether to call it: create chains
+		// into this update before the computed state has been read, which re-sends
+		// unchanged private connection settings and fails applies that do not touch the
+		// private connection at all. Resolve the live private (VPC) endpoint and only
+		// submit the fields that actually differ from it.
+		netInfoList, err := r_kvstoreService.DescribeKvStoreInstanceNetInfo(d.Id())
 		if err != nil {
-			return errs.WrapErrorf(err, errs.DefaultErrorMsg, d.Id(), modifyDBInstanceConnectionStringReq.GetActionName(), errs.AlibabaCloudSdkGoERROR)
+			return errs.WrapError(err)
 		}
-		stateConf := helper.BuildStateConf([]string{}, []string{"Normal"}, d.Timeout(schema.TimeoutUpdate), 60*time.Second, r_kvstoreService.KvstoreInstanceStateRefreshFunc(d.Id(), []string{}))
-		if _, err := stateConf.WaitForState(); err != nil {
-			return errs.WrapErrorf(err, errs.IdMsg, d.Id())
+		currentConnectionString, currentPort := kvstorePrivateEndpoint(netInfoList)
+		modifyDBInstanceConnectionStringReq := r_kvstore.CreateModifyDBInstanceConnectionStringRequest()
+		modifyDBInstanceConnectionStringReq.DBInstanceId = d.Id()
+		modifyDBInstanceConnectionStringReq.IPType = "Private"
+		modifyDBInstanceConnectionStringReq.CurrentConnectionString = currentConnectionString
+		currentPrefix := strings.SplitN(currentConnectionString, ".", 2)[0]
+		if prefix := d.Get("private_connection_prefix").(string); prefix != "" && prefix != currentPrefix {
+			update = true
+			modifyDBInstanceConnectionStringReq.NewConnectionString = prefix
+		}
+		if port := d.Get("private_connection_port").(string); port != "" && port != currentPort {
+			update = true
+			modifyDBInstanceConnectionStringReq.Port = port
+		}
+		if update && currentConnectionString == "" {
+			// CurrentConnectionString is a required argument of
+			// ModifyDBInstanceConnectionString; submitting it empty would only be
+			// rejected by the server with an unrelated error code.
+			return errs.WrapError(fmt.Errorf("no private connection endpoint found for instance %s while private_connection_prefix or private_connection_port is set", d.Id()))
+		}
+		if update {
+			raw, err := client.WithRKvstoreClient(func(r_kvstoreClient *r_kvstore.Client) (interface{}, error) {
+				return r_kvstoreClient.ModifyDBInstanceConnectionString(modifyDBInstanceConnectionStringReq)
+			})
+			logs.AddDebug(modifyDBInstanceConnectionStringReq.GetActionName(), raw)
+			if err != nil {
+				if !errs.IsExpectedErrors(err, []string{"InvalidConnectionStringOrPort.Duplicate"}) {
+					return errs.WrapErrorf(err, errs.DefaultErrorMsg, d.Id(), modifyDBInstanceConnectionStringReq.GetActionName(), errs.AlibabaCloudSdkGoERROR)
+				}
+				// Duplicate is only safe to treat as the desired end state when the
+				// live private endpoint carries the requested values: the same code
+				// is also returned when the target prefix is taken by another
+				// instance, in which case the endpoint keeps its old values and a
+				// swallowed error would report a successful update that never
+				// happened. Duplicate is additionally returned when the request was
+				// re-sent after an earlier attempt had already applied the change
+				// (e.g. the SDK transport auto-retries a timed-out call), while the
+				// describe API echoes the new values asynchronously, so a single
+				// immediate read is not enough to tell the two cases apart. Poll
+				// the endpoint through the echo wait and only surface the
+				// duplicate when it never converges to the requested values.
+				echoErr := kvstoreWaitForEcho(5*time.Minute, func() error {
+					netInfoList, describeErr := r_kvstoreService.DescribeKvStoreInstanceNetInfo(d.Id())
+					if describeErr != nil {
+						return describeErr
+					}
+					liveConnectionString, livePort := kvstorePrivateEndpoint(netInfoList)
+					livePrefix := strings.SplitN(liveConnectionString, ".", 2)[0]
+					if prefix := d.Get("private_connection_prefix").(string); prefix != "" && prefix != livePrefix {
+						return fmt.Errorf("private connection prefix expected %s but got %s: %w", prefix, livePrefix, kvstoreEchoPending)
+					}
+					if port := d.Get("private_connection_port").(string); port != "" && port != livePort {
+						return fmt.Errorf("private connection port expected %s but got %s: %w", port, livePort, kvstoreEchoPending)
+					}
+					return nil
+				})
+				if echoErr != nil {
+					// The endpoint never converged to the requested values: the
+					// duplicate points at a real conflict (target prefix/port
+					// taken by another instance). Surface the primary business
+					// error.
+					return errs.WrapErrorf(err, errs.DefaultErrorMsg, d.Id(), modifyDBInstanceConnectionStringReq.GetActionName(), errs.AlibabaCloudSdkGoERROR)
+				}
+			}
+			stateConf := helper.BuildStateConf([]string{}, []string{"Normal"}, d.Timeout(schema.TimeoutUpdate), 60*time.Second, r_kvstoreService.KvstoreInstanceStateRefreshFunc(d.Id(), []string{}))
+			if _, err := stateConf.WaitForState(); err != nil {
+				return errs.WrapErrorf(err, errs.IdMsg, d.Id())
+			}
 		}
 	}
 	update = false
@@ -1571,6 +1714,13 @@ func ResourceAliCloudKvstoreInstanceUpdate(d *schema.ResourceData, meta interfac
 		err = retry.Retry(client.GetRetryTimeout(d.Timeout(schema.TimeoutUpdate)), func() *retry.RetryError {
 			response, err = client.RpcPost("R-kvstore", "2015-01-01", action, nil, modifyInstanceSpecReq, false)
 			if err != nil {
+				// InternalFailure (HTTP 400) is a transient server-side error
+				// observed on spec changes; retrying reuses the same
+				// ClientToken, so the bounded retry is a same-operation retry.
+				if errs.IsExpectedErrors(err, []string{"InternalFailure"}) {
+					wait()
+					return retry.RetryableError(err)
+				}
 				if errs.IsExpectedErrors(err, []string{"MissingRedisUsedmemoryUnsupportPerfItem", "Task.Conflict"}) || helper.NeedRetry(err) {
 					wait()
 					return retry.RetryableError(err)
@@ -1621,6 +1771,13 @@ func ResourceAliCloudKvstoreInstanceUpdate(d *schema.ResourceData, meta interfac
 		err = retry.Retry(client.GetRetryTimeout(d.Timeout(schema.TimeoutUpdate)), func() *retry.RetryError {
 			response, err = client.RpcPost("R-kvstore", "2015-01-01", action, nil, modifyInstanceSpecReq, false)
 			if err != nil {
+				// InternalFailure (HTTP 400) is a transient server-side error
+				// observed on spec changes; retrying reuses the same
+				// ClientToken, so the bounded retry is a same-operation retry.
+				if errs.IsExpectedErrors(err, []string{"InternalFailure"}) {
+					wait()
+					return retry.RetryableError(err)
+				}
 				if errs.IsExpectedErrors(err, []string{"MissingRedisUsedmemoryUnsupportPerfItem", "Task.Conflict"}) || helper.NeedRetry(err) {
 					wait()
 					return retry.RetryableError(err)
@@ -1906,6 +2063,29 @@ func ResourceAliCloudKvstoreInstanceUpdate(d *schema.ResourceData, meta interfac
 
 		if err != nil {
 			return errs.WrapErrorf(err, errs.DefaultErrorMsg, d.Id(), action, errs.AlibabaCloudSdkGoERROR)
+		}
+
+		// ModifyDBInstanceAutoUpgrade applies asynchronously: right after the
+		// call returns, DescribeEngineVersion can still report the previous
+		// IsAutoUpgradeOpen, and the post-apply Read would then persist that
+		// stale flag over the configured value. Wait (bounded) for
+		// DescribeEngineVersion to echo the value this call sent, mirroring the
+		// backup-policy echo wait above; if the echo never arrives, surface the
+		// mismatch instead of silently persisting the stale flag.
+		if v, ok := modifyDBInstanceAutoUpgradeReq["Value"]; ok {
+			expected := fmt.Sprint(v)
+			if err := kvstoreWaitForEcho(5*time.Minute, func() error {
+				engineVersionObject, err := r_kvstoreService.DescribeKvStoreEngineVersion(d.Id())
+				if err != nil {
+					return err
+				}
+				if got := fmt.Sprint(engineVersionObject["IsAutoUpgradeOpen"]); got != expected {
+					return fmt.Errorf("is_auto_upgrade_open expected %s but got %s: %w", expected, got, kvstoreEchoPending)
+				}
+				return nil
+			}); err != nil {
+				return errs.WrapErrorf(err, errs.DefaultErrorMsg, d.Id(), "DescribeEngineVersion", errs.AlibabaCloudSdkGoERROR)
+			}
 		}
 
 	}
@@ -2194,4 +2374,103 @@ func ResolveMajorVersionForSpecChange(engineVersion string, describeFunc func(id
 		return "", nil
 	}
 	return fmt.Sprint(version), nil
+}
+
+// Only skip known Redis Community Edition classes. Let the service validate
+// other classes, including the AOF prerequisite for supported Tair instances.
+func isRedisCommunityClass(class string) bool {
+	return strings.HasPrefix(class, "redis.") && strings.HasSuffix(class, ".ce")
+}
+
+func kvstoreBackupLogDiff(_ context.Context, d *schema.ResourceDiff, _ interface{}) error {
+	// A class from another resource may only resolve during apply. Defer
+	// the flag too, so resolving to a community class cannot invalidate the plan.
+	if !d.NewValueKnown("instance_class") {
+		return d.SetNewComputed("enable_backup_log")
+	}
+	if isRedisCommunityClass(d.Get("instance_class").(string)) {
+		return d.Clear("enable_backup_log")
+	}
+	return nil
+}
+
+func warnKvstoreCommunityBackupLog(_ context.Context, req schema.ValidateResourceConfigFuncRequest, resp *schema.ValidateResourceConfigFuncResponse) {
+	class, err := cty.GetAttrPath("instance_class").Apply(req.RawConfig)
+	if err != nil || !class.IsKnown() || class.IsNull() || !isRedisCommunityClass(class.AsString()) {
+		return
+	}
+	path := cty.GetAttrPath("enable_backup_log")
+	flag, err := path.Apply(req.RawConfig)
+	if err != nil || !flag.RawEquals(cty.NumberIntVal(1)) {
+		return
+	}
+	resp.Diagnostics = append(resp.Diagnostics, diag.Diagnostic{
+		Severity:      diag.Warning,
+		Summary:       "Redis Community Edition does not support data flashback",
+		Detail:        fmt.Sprintf("The provider ignores enable_backup_log = 1 for %s. Data flashback will remain disabled. Remove this argument or use a supported Tair instance with appendonly set to yes.", class.AsString()),
+		AttributePath: path,
+	})
+}
+
+func kvstoreBackupPolicyRequest(d *schema.ResourceData) *r_kvstore.ModifyBackupPolicyRequest {
+	// CreateInstance does not accept EnableBackupLog. On create, GetOkExists
+	// distinguishes an explicit 0 from an omitted Optional+Computed flag.
+	value, configured := d.GetOkExists("enable_backup_log")
+	community := isRedisCommunityClass(d.Get("instance_class").(string))
+	logChanged := d.HasChange("enable_backup_log")
+	if d.IsNewResource() {
+		logChanged = configured
+	}
+	if (community || !logChanged) && !d.HasChange("backup_period") && !d.HasChange("backup_time") {
+		return nil
+	}
+	req := r_kvstore.CreateModifyBackupPolicyRequest()
+	req.InstanceId = d.Id()
+	req.PreferredBackupPeriod = convert.ConvertListToCommaSeparate(d.Get("backup_period").(*schema.Set).List())
+	req.PreferredBackupTime = d.Get("backup_time").(string)
+	if !community && configured {
+		req.EnableBackupLog = requests.NewInteger(value.(int))
+	}
+	return req
+}
+
+// sameBackupPeriod compares two comma-separated backup period lists as sets.
+// backup_period is a TypeSet, so the ModifyBackupPolicy request is built from
+// the set's hash order, while the DescribeBackupPolicy echo follows the
+// server's canonical order; equality must ignore ordering.
+func sameBackupPeriod(request, response string) bool {
+	requestList := strings.Split(request, ",")
+	responseList := strings.Split(response, ",")
+	if len(requestList) != len(responseList) {
+		return false
+	}
+	seen := make(map[string]int, len(requestList))
+	for _, day := range requestList {
+		seen[day]++
+	}
+	for _, day := range responseList {
+		seen[day]--
+		if seen[day] < 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// kvstoreEchoPending marks a post-modify echo poll where the describe API
+// succeeded but has not yet reflected the values the modify call sent. The
+// echo wait keeps polling until the echo arrives or the wait budget ends.
+var kvstoreEchoPending = errors.New("kvstore echo pending")
+
+// kvstoreWaitForEcho polls probe under helper.Retry until the values a modify
+// call sent are echoed back. probe reports a still-outstanding echo by
+// wrapping kvstoreEchoPending; any other error it returns is terminal unless
+// the standard read policy classifies it as retryable (throttling, transient
+// transport, bounded 5xx). On timeout the last error surfaces, so the caller
+// sees which value never converged.
+func kvstoreWaitForEcho(timeout time.Duration, probe func() error) error {
+	policy := helper.DefaultReadPolicy().WithExtraRetryable(func(err error) bool {
+		return errors.Is(err, kvstoreEchoPending)
+	})
+	return helper.Retry(context.Background(), timeout, policy, probe)
 }

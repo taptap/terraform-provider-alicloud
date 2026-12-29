@@ -134,7 +134,6 @@ func testSweepNlbLoadBalancer(region string) error {
 	return nil
 }
 
-// lintignore: R001
 func TestUnitAlicloudNlbLoadBalancer(t *testing.T) {
 	dInit, _ := schema.InternalMap(ResourceLoadBalancer().Schema).Data(nil, nil)
 	dExisted, _ := schema.InternalMap(ResourceLoadBalancer().Schema).Data(nil, nil)
@@ -806,6 +805,25 @@ func TestUnitAlicloudNlbLoadBalancer(t *testing.T) {
 		case "nil":
 			assert.Nil(t, err)
 		}
+	}
+}
+
+func TestUnitNlbLoadBalancerAddressIpVersionNormalization(t *testing.T) {
+	testCases := []struct {
+		input    interface{}
+		expected string
+	}{
+		{"ipv4", "Ipv4"},
+		{"IPv4", "Ipv4"},
+		{"Ipv4", "Ipv4"},
+		{"dualstack", "DualStack"},
+		{"DualStack", "DualStack"},
+		{"", ""},
+		{nil, ""},
+		{123, "123"},
+	}
+	for _, tc := range testCases {
+		assert.Equal(t, tc.expected, normalizeLoadBalancerAddressIpVersion(tc.input))
 	}
 }
 

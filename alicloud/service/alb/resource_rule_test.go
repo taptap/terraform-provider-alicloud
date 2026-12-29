@@ -7,15 +7,21 @@ package alb_test
 
 import (
 	"fmt"
+	"reflect"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/agiledragon/gomonkey/v2"
+	"github.com/alibabacloud-go/tea/tea"
 	"github.com/aliyun/terraform-provider-alicloud/alicloud/acctest"
 	"github.com/aliyun/terraform-provider-alicloud/alicloud/connectivity"
 	"github.com/aliyun/terraform-provider-alicloud/alicloud/service/alb"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	tfacctest "github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/stretchr/testify/assert"
 )
 
 func TestAccAliCloudALBRule_basic0(t *testing.T) {
@@ -84,6 +90,12 @@ func TestAccAliCloudALBRule_basic0(t *testing.T) {
 				),
 			},
 			{
+				// A rule must end with one terminal action (ForwardGroup, Redirect
+				// or FixedResponse); the API rejects a TrafficMirror-only rule
+				// with IllegalParam.RuleAction, so mirror traffic and forward.
+				// The mirror target must differ from the forward target server
+				// group, otherwise the API rejects with
+				// OperationDenied.SameGroupForForwardAndMirrorAction.
 				Config: testAccConfig(map[string]interface{}{
 					"rule_name": name + "Update",
 					"rule_actions": []map[string]interface{}{
@@ -95,21 +107,35 @@ func TestAccAliCloudALBRule_basic0(t *testing.T) {
 										{
 											"server_group_tuples": []map[string]interface{}{
 												{
-													"server_group_id": "${alicloud_alb_server_group.default.id}",
+													"server_group_id": "${alicloud_alb_server_group.mirror.id}",
 												},
 											},
 										},
 									},
 								},
 							},
-							"order": "9",
+							"order": "1",
 							"type":  "TrafficMirror",
+						},
+						{
+							"forward_group_config": []map[string]interface{}{
+								{
+									"server_group_tuples": []map[string]interface{}{
+										{
+											"server_group_id": "${alicloud_alb_server_group.default.id}",
+										},
+									},
+								},
+							},
+							"order": "9",
+							"type":  "ForwardGroup",
 						},
 					},
 				}),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheck(map[string]string{
-						"rule_name": name + "Update",
+						"rule_name":      name + "Update",
+						"rule_actions.#": "2",
 					}),
 				),
 			},
@@ -1241,6 +1267,168 @@ func TestAccAliCloudALBRule_basicStickySession(t *testing.T) {
 	})
 }
 
+func TestAccAliCloudALBRule_redirectConfigDefaults(t *testing.T) {
+	var v map[string]interface{}
+	resourceId := "alicloud_alb_rule.default"
+	ra := acctest.ResourceAttrInit(resourceId, AliCloudALBRuleMap0)
+	rc := acctest.ResourceCheckInitWithDescribeMethod(resourceId, &v, func() interface{} {
+		return alb.NewAlbService(acctest.Provider.Meta().(*connectivity.AliyunClient))
+	}, "DescribeAlbRule", []string{"direction"}...)
+	rac := acctest.ResourceAttrCheckInit(rc, ra)
+	testAccCheck := rac.ResourceAttrMapUpdateSet()
+	rand := tfacctest.RandIntRange(10000, 99999)
+	name := fmt.Sprintf("tf-testacc%salbrule%d", acctest.DefaultRegionToTest, rand)
+	testAccConfig := acctest.ResourceTestAccConfig(resourceId, name, AliCloudALBRuleBasicDependence0)
+	resource.Test(t, resource.TestCase{
+		PreCheck: func() {
+			acctest.PreCheck(t)
+		},
+		ProtoV5ProviderFactories: acctest.ProtoV5ProviderFactories(),
+		CheckDestroy:             rac.CheckResourceDestroy(),
+		Steps: []resource.TestStep{
+			// A redirect_config without host/path/query (the reported customer
+			// scenario: only protocol and port set besides http_code) must be
+			// created and read back with the API placeholder defaults
+			// (${host}, ${path}, ${query}) without a permanent diff.
+			{
+				Config: testAccConfig(map[string]interface{}{
+					"listener_id": "${alicloud_alb_listener.default.id}",
+					"rule_name":   name,
+					"priority":    "666",
+					"rule_conditions": []map[string]interface{}{
+						{
+							"host_config": []map[string]interface{}{
+								{
+									"values": []string{"www.test.com"},
+								},
+							},
+							"type": "Host",
+						},
+					},
+					"rule_actions": []map[string]interface{}{
+						{
+							"redirect_config": []map[string]interface{}{
+								{
+									"http_code": "301",
+									"port":      "443",
+									"protocol":  "HTTPS",
+								},
+							},
+							"order": "9",
+							"type":  "Redirect",
+						},
+					},
+				}),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheck(map[string]string{
+						"listener_id":       acctest.CHECKSET,
+						"rule_name":         name,
+						"priority":          "666",
+						"rule_actions.#":    "1",
+						"rule_conditions.#": "1",
+					}),
+				),
+			},
+			// The identical configuration must keep producing an empty plan
+			// even though the read-back state holds the placeholder values.
+			{
+				Config:             testAccConfig(nil),
+				PlanOnly:           true,
+				ExpectNonEmptyPlan: false,
+			},
+			{
+				Config:             testAccConfig(nil),
+				PlanOnly:           true,
+				ExpectNonEmptyPlan: false,
+			},
+			// Explicit placeholder values are documented defaults too and
+			// must validate, apply and converge the same way. The port change
+			// forces a real update that carries the placeholders on the wire
+			// (the API forbids host/path/query/port/protocol all being
+			// defaults at once, so protocol and port stay concrete). The
+			// $${...} escaping keeps the placeholders literal HCL strings
+			// instead of interpolations.
+			{
+				Config: testAccConfig(map[string]interface{}{
+					"rule_actions": []map[string]interface{}{
+						{
+							"redirect_config": []map[string]interface{}{
+								{
+									"host":      "$${host}",
+									"http_code": "301",
+									"path":      "$${path}",
+									"port":      "8443",
+									"protocol":  "HTTPS",
+									"query":     "$${query}",
+								},
+							},
+							"order": "9",
+							"type":  "Redirect",
+						},
+					},
+				}),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheck(map[string]string{
+						"rule_actions.#": "1",
+					}),
+				),
+			},
+			{
+				Config:             testAccConfig(nil),
+				PlanOnly:           true,
+				ExpectNonEmptyPlan: false,
+			},
+			{
+				Config:             testAccConfig(nil),
+				PlanOnly:           true,
+				ExpectNonEmptyPlan: false,
+			},
+			// Explicit concrete values keep the documented behaviour of a
+			// real redirect and must not be affected by the normalization.
+			{
+				Config: testAccConfig(map[string]interface{}{
+					"rule_actions": []map[string]interface{}{
+						{
+							"redirect_config": []map[string]interface{}{
+								{
+									"host":      "ww.ali.com",
+									"http_code": "301",
+									"path":      "/test",
+									"port":      "10",
+									"protocol":  "HTTP",
+									"query":     "query",
+								},
+							},
+							"order": "9",
+							"type":  "Redirect",
+						},
+					},
+				}),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheck(map[string]string{
+						"rule_actions.#": "1",
+					}),
+				),
+			},
+			{
+				Config:             testAccConfig(nil),
+				PlanOnly:           true,
+				ExpectNonEmptyPlan: false,
+			},
+			{
+				Config:             testAccConfig(nil),
+				PlanOnly:           true,
+				ExpectNonEmptyPlan: false,
+			},
+			{
+				ResourceName:      resourceId,
+				ImportState:       true,
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
 var AliCloudALBRuleMap0 = map[string]string{
 	"direction": acctest.CHECKSET,
 	"status":    acctest.CHECKSET,
@@ -1297,6 +1485,20 @@ func AliCloudALBRuleBasicDependence0(name string) string {
   		protocol          = "HTTP"
   		vpc_id            = alicloud_vpc.default.id
   		server_group_name = var.name
+  		health_check_config {
+    		health_check_enabled = "false"
+  		}
+  		sticky_session_config {
+    		sticky_session_enabled = "false"
+  		}
+	}
+
+	# TrafficMirror actions must mirror to a server group different from the
+	# rule's ForwardGroup target, so basic0's update step needs a second group.
+	resource "alicloud_alb_server_group" "mirror" {
+  		protocol          = "HTTP"
+  		vpc_id            = alicloud_vpc.default.id
+  		server_group_name = format("%%s-mirror", var.name)
   		health_check_config {
     		health_check_enabled = "false"
   		}
@@ -1474,4 +1676,79 @@ func AliCloudALBRuleBasicDependenceStickySession(name string) string {
   		}
 	}
 `, name)
+}
+
+// TestUnitAliCloudAlbRuleDeleteRetryPolicy covers the reported deletion-retry
+// regression hermetically: Delete (DeleteRule) must retry the transient
+// VIP-config status code -22031 (VipConfigStatusNotSupport), which
+// DeleteListener already retries, within the delete timeout, and keep failing
+// fast on terminal errors. Every RPC is served from a gomonkey patch, so the
+// assertions always run in CI without cloud credentials. GetRetryTimeout is
+// patched too, following resource_resource_group_test.go: the region-only
+// client leaves the unexported config nil, and the patched delete path calls
+// GetRetryTimeout before the first RPC.
+func TestUnitAliCloudAlbRuleDeleteRetryPolicy(t *testing.T) {
+	p := map[string]*schema.Resource{
+		"alicloud_alb_rule": alb.ResourceRule(),
+	}
+	rawClient := &connectivity.AliyunClient{RegionId: "cn-hangzhou"}
+	deleteNormalResponse := map[string]interface{}{}
+	failedResponse := func(errorCode string) (map[string]interface{}, error) {
+		return nil, &tea.SDKError{
+			Code:       tea.String(errorCode),
+			Data:       tea.String(errorCode),
+			Message:    tea.String(errorCode),
+			StatusCode: tea.Int(400),
+		}
+	}
+
+	t.Run("TransientErrorRetry", func(t *testing.T) {
+		d, _ := schema.InternalMap(p["alicloud_alb_rule"].Schema).Data(nil, nil)
+		d.SetId("MockRuleId")
+		deleteCalls := 0
+		patches := gomonkey.ApplyMethod(reflect.TypeOf(&connectivity.AliyunClient{}), "RpcPost", func(_ *connectivity.AliyunClient, _ string, _ string, apiName string, _ map[string]interface{}, _ map[string]interface{}, _ bool) (map[string]interface{}, error) {
+			switch apiName {
+			case "DeleteRule":
+				deleteCalls++
+				if deleteCalls == 1 {
+					return failedResponse("-22031")
+				}
+				return deleteNormalResponse, nil
+			default:
+				return nil, fmt.Errorf("unexpected api %s", apiName)
+			}
+		})
+		patches.ApplyMethod(reflect.TypeOf(&connectivity.AliyunClient{}), "GetRetryTimeout", func(_ *connectivity.AliyunClient, _ time.Duration) time.Duration {
+			// Keep the delete timeout comfortably above one write-policy
+			// backoff (up to 3s of jitter) so the transient retry is never
+			// cut short by the operation context.
+			return 30 * time.Second
+		})
+		err := p["alicloud_alb_rule"].Delete(d, rawClient)
+		patches.Reset()
+		assert.Nil(t, err)
+		assert.Equal(t, 2, deleteCalls)
+	})
+
+	t.Run("TerminalErrorFailFast", func(t *testing.T) {
+		d, _ := schema.InternalMap(p["alicloud_alb_rule"].Schema).Data(nil, nil)
+		d.SetId("MockRuleId")
+		deleteCalls := 0
+		patches := gomonkey.ApplyMethod(reflect.TypeOf(&connectivity.AliyunClient{}), "RpcPost", func(_ *connectivity.AliyunClient, _ string, _ string, apiName string, _ map[string]interface{}, _ map[string]interface{}, _ bool) (map[string]interface{}, error) {
+			switch apiName {
+			case "DeleteRule":
+				deleteCalls++
+				return failedResponse("InvalidParameter")
+			default:
+				return nil, fmt.Errorf("unexpected api %s", apiName)
+			}
+		})
+		patches.ApplyMethod(reflect.TypeOf(&connectivity.AliyunClient{}), "GetRetryTimeout", func(_ *connectivity.AliyunClient, _ time.Duration) time.Duration {
+			return 30 * time.Second
+		})
+		err := p["alicloud_alb_rule"].Delete(d, rawClient)
+		patches.Reset()
+		assert.NotNil(t, err)
+		assert.Equal(t, 1, deleteCalls)
+	})
 }

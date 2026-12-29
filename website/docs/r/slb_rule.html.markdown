@@ -9,13 +9,13 @@ description: |-
 
 # alicloud_slb_rule
 
-Provides a Lindorm Instance resource.
+Provides a Classic Load Balancer (SLB) Forwarding Rule resource.
 
 For information about Load Balancer Forwarding Rule and how to use it, see [What is Rule](https://www.alibabacloud.com/help/en/slb/classic-load-balancer/developer-reference/api-slb-2014-05-15-dir-forwarding-rules).
 
 -> **NOTE:** Available since v1.6.0.
 
-A forwarding rule is configured in `HTTP`/`HTTPS` listener and it used to listen a list of backend servers which in one specified virtual backend server group.
+A forwarding rule can only be configured on an `HTTP` or `HTTPS` listener and is used to forward requests to the backend servers in a specified virtual backend server group.
 You can add forwarding rules to a listener to forward requests based on the domain names or the URL in the request.
 
 -> **NOTE:** One virtual backend server group can be attached in multiple forwarding rules.
@@ -23,8 +23,6 @@ You can add forwarding rules to a listener to forward requests based on the doma
 -> **NOTE:** At least one "Domain" or "Url" must be specified when creating a new rule.
 
 -> **NOTE:** Having the same `Domain` and `Url` rule can not be created repeatedly in the one listener.
-
--> **NOTE:** Rule only be created in the `HTTP` or `HTTPS` listener.
 
 -> **NOTE:** Only rule's virtual server group can be modified.
 
@@ -46,18 +44,6 @@ data "alicloud_zones" "rule" {
   available_resource_creation = "VSwitch"
 }
 
-data "alicloud_instance_types" "rule" {
-  availability_zone = data.alicloud_zones.rule.zones[0].id
-  cpu_core_count    = 1
-  memory_size       = 2
-}
-
-data "alicloud_images" "rule" {
-  name_regex  = "^ubuntu_18.*64"
-  most_recent = true
-  owners      = "system"
-}
-
 resource "alicloud_vpc" "rule" {
   vpc_name   = var.slb_rule_name
   cidr_block = "172.16.0.0/16"
@@ -68,24 +54,6 @@ resource "alicloud_vswitch" "rule" {
   cidr_block   = "172.16.0.0/16"
   zone_id      = data.alicloud_zones.rule.zones[0].id
   vswitch_name = var.slb_rule_name
-}
-
-resource "alicloud_security_group" "rule" {
-  name   = var.slb_rule_name
-  vpc_id = alicloud_vpc.rule.id
-}
-
-resource "alicloud_instance" "rule" {
-  image_id                   = data.alicloud_images.rule.images[0].id
-  instance_type              = data.alicloud_instance_types.rule.instance_types[0].id
-  security_groups            = alicloud_security_group.rule.*.id
-  internet_charge_type       = "PayByTraffic"
-  internet_max_bandwidth_out = "10"
-  availability_zone          = data.alicloud_zones.rule.zones[0].id
-  instance_charge_type       = "PostPaid"
-  system_disk_category       = "cloud_efficiency"
-  vswitch_id                 = alicloud_vswitch.rule.id
-  instance_name              = var.slb_rule_name
 }
 
 resource "alicloud_slb_load_balancer" "rule" {
@@ -161,10 +129,12 @@ and wildcard characters. The following two domain name formats are supported:
 
   -> **NOTE:** `health_check` is required and takes effect only when `listener_sync` is set to `off`.
 * `health_check_domain` - (Optional, String, Available since v1.51.0) Domain name used for health check. When it used to launch TCP listener, `health_check_type` must be `http`. Its length is limited to 1-80 and only characters such as letters, digits, ‘-‘ and ‘.’ are allowed. When it is not set or empty, Server Load Balancer uses the private network IP address of each backend server as Domain used for health check.
-* `health_check_uri` - (Optional, String, Available since v1.51.0) URI used for health check. When it used to launch TCP listener, `health_check_type` must be `http`. Its length is limited to 1-80 and it must start with /. Only characters such as letters, digits, ‘-’, ‘/’, ‘.’, ‘%’, ‘?’, #’ and ‘&’ are allowed. Default Value: `/`.
-* `health_check_connect_port` - (Optional, Computed, Int, Available since v1.51.0) Port used for health check. Valid values: `1-65535`. Default value: `None` means the backend server port is used.
-* `healthy_threshold` - (Optional, Int, Available since v1.51.0) Threshold determining the result of the health check is success. It is required when `health_check` is `on`. Valid values: `1-10` in seconds. Default value: `3`.
-* `unhealthy_threshold` - (Optional, Int, Available since v1.51.0) Threshold determining the result of the health check is fail. It is required when `health_check` is `on`. Valid values: `1-10` in seconds. Default value: `3`.
+* `health_check_uri` - (Optional, String, Available since v1.51.0) URI used for health check. When it used to launch TCP listener, `health_check_type` must be `http`. Its length is limited to 1-80. It can contain letters, digits, hyphens (-), forward slashes (/), periods (.), percent signs (%), question marks (?), number signs (#), ampersands (&), underscores (_), equal signs (=), and other characters that are supported by the console. We recommend that the URI start with a forward slash (/) but not be a single forward slash (/). The value is passed through as is, and a URI that does not start with a forward slash (/) can also be created. Default Value: `/`.
+* `health_check_connect_port` - (Optional, Computed, Int, Available since v1.51.0) Port used for health check. Valid values: `1-65535` and `-520`, where `-520` means the backend server port is used. `0` is not a valid value. Setting `0` fails the provider validation with an error containing `[-520]`. Default value: `None` means the backend server port is used.
+
+  -> **NOTE:** This argument is also `Computed`. When `health_check` is `off`, or the rule inherits the listener settings (the default `listener_sync` is `on`), the state may read back `0`. This `0` means no dedicated health check port is set on the rule; do not write it back to the configuration.
+* `healthy_threshold` - (Optional, Int, Available since v1.51.0) The number of times that an unhealthy backend server must consecutively pass health checks before it is declared healthy. The provider accepts values from `1` to `10`. The default is `3`. For consistency with the SLB console, we recommend using values from `2` to `10` for new configurations. This setting takes effect only when `listener_sync` is `off` and `health_check` is `on`.
+* `unhealthy_threshold` - (Optional, Int, Available since v1.51.0) The number of times that a healthy backend server must consecutively fail health checks before it is declared unhealthy. The provider accepts values from `1` to `10`. The default is `3`. For consistency with the SLB console, we recommend using values from `2` to `10` for new configurations. This setting takes effect only when `listener_sync` is `off` and `health_check` is `on`.
 * `health_check_timeout` - (Optional, Int, Available since v1.51.0) Maximum timeout of each health check response. It is required when `health_check` is `on`. Valid values: `1-300` in seconds. Default value: `5`. Note: If `health_check_timeout` < `health_check_interval`, its will be replaced by `health_check_interval`.
 * `health_check_interval` - (Optional, Int, Int, Available since v1.51.0) Time interval of health checks. It is required when `health_check` is `on`. Valid values: `1-50` in seconds. Default value: `2`.
 * `health_check_http_code` - (Optional, String, Available since v1.51.0) Regular health check HTTP status code. Multiple codes are segmented by “,”. It is required when `health_check` is `on`. Default value: `http_2xx`. Valid values: `http_2xx`, `http_3xx`, `http_4xx` and `http_5xx`.
